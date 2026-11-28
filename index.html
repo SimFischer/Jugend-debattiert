@@ -3,232 +3,389 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JD-Planer – Debatten-Werkzeug für den Schulwettbewerb</title>
-<meta name="description" content="Positionen auslosen, Debatten moderieren, Zeit nehmen und bewerten – alles lokal im Browser, ohne Datenübertragung.">
-<!-- Datenschutz: Diese Seite lädt KEINE externen Ressourcen (keine Schriften, keine CDNs, kein Tracking). -->
+<title>JD-Planer – Debatten planen, auslosen, präsentieren</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
+/* Mattone © Collletttivo, SIL Open Font License 1.1 (siehe fonts/OFL-Mattone.txt) */
+@font-face{font-family:"Mattone";src:url("fonts/Mattone-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{
-  --brand:#c4122f; --brand-d:#8f0c22; --brand-l:#fde8eb;
-  --ink:#1d2230; --muted:#5d6475; --line:#e3e1dc; --bg:#f6f5f2; --card:#fff;
-  --pro:#1b65a6; --pro-l:#e5f0fa; --con:#c25208; --con-l:#fdeee2;
-  --ok:#1f7a4d; --warn:#d99000; --over:#c4122f;
-  --r:14px; --sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06);
+  --black:#0b0b0b; --white:#fff; --red:#e6012c; --red-d:#b3001f; --mint:#5afbc2; --purple:#a05cf5;
+  --pro:#1d7be3; --pro-d:#0f5bb3; --pro-l:#e3f0fd; --con:#e6012c; --con-d:#b3001f; --con-l:#fde3e8;
+  --grey:#efefef; --muted:#5f6368; --line:#dcdcdc;
+  --warn:#ffb000;
+  --head:"Mattone","Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+body{font-family:var(--body);color:var(--black);background:var(--white);line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{line-height:1.15;margin:0 0 .5em}
-h2{font-size:1.45rem}
-h3{font-size:1.1rem}
+h1,h2,h3,.head{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:0 0 .5em}
+h2{font-size:1.5rem} h3{font-size:1.02rem}
 p{margin:.3em 0 .8em}
-small,.muted{color:var(--muted)}
+.muted,.hint{color:var(--muted)}
+.hint{font-size:.88rem}
+mark{background:var(--mint);color:var(--black);padding:0 .25em}
 
 /* Kopf */
-header.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-.top-inner{max-width:1200px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.2rem;letter-spacing:.01em}
-.logo svg{width:38px;height:30px}
-.logo small{display:block;font-weight:500;font-size:.72rem;color:#ffd9de;letter-spacing:.02em}
-nav.tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-left:auto}
-nav.tabs button{background:transparent;border:0;color:#fff;padding:.5rem .8rem;border-radius:999px;cursor:pointer;font-weight:600;opacity:.85}
-nav.tabs button:hover{background:rgba(255,255,255,.14);opacity:1}
-nav.tabs button.on{background:#fff;color:var(--brand);opacity:1}
-nav.tabs .num{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:rgba(255,255,255,.25);font-size:.75em;margin-right:.35em}
-nav.tabs button.on .num{background:var(--brand);color:#fff}
+header.top{background:var(--white);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--black)}
+.top-inner{max-width:1280px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:1.05rem;line-height:1}
+.brand small{display:block;font-family:var(--body);text-transform:none;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:.2rem}
+.mark{width:40px;height:34px;flex:none}
+nav.tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav.tabs button{background:transparent;border:2px solid transparent;padding:.4rem .85rem;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
+nav.tabs button:hover{border-color:var(--black)}
+nav.tabs button.on{background:var(--black);color:var(--white);border-color:var(--black)}
+nav.tabs .pres-btn{background:var(--red);color:#fff;border-color:var(--red)}
+nav.tabs .pres-btn:hover{background:var(--red-d);border-color:var(--red-d)}
 
-main{max-width:1200px;margin:0 auto;padding:1.4rem 1rem 4rem}
+main{max-width:1280px;margin:0 auto;padding:1.6rem 1.2rem 4rem}
 section.tab{display:none}
-section.tab.on{display:block;animation:fade .25s ease}
-@keyframes fade{from{transform:translateY(4px)}to{transform:none}}
+section.tab.on{display:block}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.1rem 1.2rem;margin-bottom:1rem}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{background:var(--white);border:2px solid var(--black);border-radius:0;padding:1.2rem 1.3rem;margin-bottom:1.2rem}
+.card.soft{border:0;background:var(--grey)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
 .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
 
-.btn{display:inline-flex;align-items:center;gap:.4em;border:1px solid var(--line);background:#fff;padding:.5rem .9rem;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s}
-.btn:hover{border-color:#c9c6bf;background:#fbfaf8}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.primary:hover{background:var(--brand-d)}
-.btn.ghost{background:transparent}
-.btn.danger{color:var(--brand)}
-.btn.big{padding:.75rem 1.3rem;font-size:1.05rem;border-radius:12px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-label.chk{display:flex;gap:.5rem;align-items:flex-start;cursor:pointer}
-label.chk input{margin-top:.25rem;accent-color:var(--brand)}
-textarea,input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem;background:#fff;width:100%}
-textarea:focus,input:focus,select:focus{outline:2px solid var(--brand-l);border-color:var(--brand)}
-textarea{min-height:260px;resize:vertical;font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:.45em;border:2px solid var(--black);background:var(--white);padding:.5rem 1.05rem;border-radius:999px;cursor:pointer;font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--black);color:var(--white)}
+.btn.primary{background:var(--black);color:var(--white)}
+.btn.primary:hover{background:#333;border-color:#333}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red-d);border-color:var(--red-d)}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{background:var(--grey);color:var(--black)}
+.btn.big{padding:.8rem 1.5rem;font-size:.95rem}
+.btn.sm{padding:.3rem .7rem;font-size:.72rem}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+label.chk{display:flex;gap:.55rem;align-items:flex-start;cursor:pointer}
+label.chk input{margin-top:.25rem;accent-color:var(--black);width:1.05rem;height:1.05rem}
+textarea,input[type=text],input[type=number],select{border:2px solid var(--black);border-radius:0;padding:.5rem .65rem;background:#fff;width:100%}
+textarea:focus,input:focus,select:focus{outline:3px solid var(--mint);outline-offset:0}
+textarea{min-height:270px;resize:vertical}
 .field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.7rem}
-.field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
+.field>span{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 
-.pill{display:inline-flex;align-items:center;gap:.3em;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;background:#eeece7;color:var(--muted)}
-.pill.pro{background:var(--pro-l);color:var(--pro)}
-.pill.con{background:var(--con-l);color:var(--con)}
-.pill.brand{background:var(--brand-l);color:var(--brand)}
-
-.notice{display:flex;gap:.7rem;align-items:flex-start;background:#eef6f1;border:1px solid #cfe6d8;color:#174d33;border-radius:12px;padding:.7rem .9rem;font-size:.92rem}
-.notice svg{flex:none;margin-top:.1rem}
+.pill{display:inline-flex;align-items:center;gap:.3em;padding:.12rem .55rem;border-radius:999px;font-size:.72rem;font-weight:800;background:var(--grey);text-transform:uppercase;letter-spacing:.03em}
+.pill.pro{background:var(--pro);color:#fff}
+.pill.con{background:var(--con);color:#fff}
+.pill.mint{background:var(--mint)}
 
 /* Hero */
-.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:1.2rem;align-items:center;margin-bottom:1.2rem}
-.hero h1{font-size:2rem}
-.hero h1 em{font-style:normal;color:var(--brand)}
-@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero{position:relative;background:var(--black);color:#fff;padding:2.2rem 2rem;margin-bottom:1.4rem;overflow:hidden}
+.hero h1{font-size:clamp(1.8rem,4vw,3.1rem);max-width:15ch;position:relative;z-index:1}
+.hero p{max-width:56ch;color:#ddd;position:relative;z-index:1}
+.hero .row{position:relative;z-index:1}
+.hero .btn{border-color:#fff;background:transparent;color:#fff}
+.hero .btn:hover{background:#fff;color:var(--black)}
+.hero .btn.red{background:var(--red);border-color:var(--red)}
+.slash{position:absolute;height:22px;width:70%;transform:rotate(-24deg);transform-origin:right center}
+.hero .s1{background:var(--mint);right:-8%;bottom:62%}
+.hero .s2{background:var(--purple);right:-12%;bottom:50%;height:12px}
+.hero .s3{background:var(--red);right:-16%;bottom:34%;height:30px}
 
 /* Teilnehmende */
 .namechips{display:flex;flex-wrap:wrap;gap:.35rem}
-.namechips span{background:#f1efea;border-radius:8px;padding:.2rem .5rem;font-size:.9rem}
-.namechips span.dup{background:var(--brand-l);color:var(--brand)}
-.stat{font-size:2rem;font-weight:800;line-height:1}
-.statbox{background:#faf9f6;border:1px solid var(--line);border-radius:12px;padding:.8rem;text-align:center}
+.namechips span{background:var(--grey);padding:.2rem .55rem;font-size:.9rem;font-weight:600}
+.namechips span.dup{background:var(--con-l);color:var(--con)}
+.stat{font-family:var(--head);font-size:2.3rem;line-height:1}
+.statbox{border:2px solid var(--black);padding:.9rem .6rem;text-align:center}
+.statbox small{font-weight:700;text-transform:uppercase;font-size:.7rem;letter-spacing:.05em}
 table{border-collapse:collapse;width:100%}
 th,td{padding:.45rem .5rem;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem}
-th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;border-bottom:2px solid var(--black)}
 td.n,th.n{text-align:center}
 
 /* Themen */
 .topiclist{list-style:none;padding:0;margin:0}
-.topiclist li{display:flex;gap:.5rem;align-items:center;padding:.45rem .2rem;border-bottom:1px dashed var(--line)}
+.topiclist li{display:flex;gap:.5rem;align-items:center;padding:.5rem .2rem;border-bottom:1px solid var(--line);font-weight:600}
 .topiclist li .q{flex:1}
-.iconbtn{border:0;background:transparent;cursor:pointer;padding:.2rem .4rem;border-radius:6px;color:var(--muted)}
-.iconbtn:hover{background:#f0eee9;color:var(--brand)}
-.draw{font-size:1.35rem;font-weight:700;text-align:center;padding:1.2rem;border-radius:12px;background:var(--brand-l);color:var(--brand-d);min-height:4.2rem;display:grid;place-items:center}
+.iconbtn{border:0;background:transparent;cursor:pointer;padding:.2rem .45rem;font-weight:800}
+.iconbtn:hover{background:var(--black);color:#fff}
+.draw{font-family:var(--head);text-transform:uppercase;font-size:1.25rem;line-height:1.15;text-align:center;padding:1.4rem;background:var(--mint);min-height:5rem;display:grid;place-items:center}
 
 /* Runden */
-details.round{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:1rem;overflow:hidden}
-details.round>summary{list-style:none;cursor:pointer;padding:.9rem 1.2rem;display:flex;align-items:center;gap:.7rem;font-weight:700;background:#fbfaf7;border-bottom:1px solid var(--line)}
+details.round{border:2px solid var(--black);margin-bottom:1.2rem}
+details.round>summary{list-style:none;cursor:pointer;padding:.85rem 1.1rem;display:flex;align-items:center;gap:.7rem;background:var(--black);color:#fff;flex-wrap:wrap}
 details.round>summary::-webkit-details-marker{display:none}
-details.round>summary .chev{transition:.2s;color:var(--muted)}
+details.round>summary .t{font-family:var(--head);text-transform:uppercase;font-size:1.05rem}
+details.round>summary .chev{transition:.2s}
 details.round[open]>summary .chev{transform:rotate(90deg)}
-.round-body{padding:1rem 1.2rem}
-.debates{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
-.deb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.deb-h{padding:.6rem .8rem;border-bottom:1px solid var(--line);display:flex;gap:.5rem;align-items:center}
-.deb-h b{white-space:nowrap}
-.deb-h select{padding:.3rem .4rem;font-size:.85rem}
+details.round>summary .btn{border-color:#fff;background:transparent;color:#fff}
+details.round>summary .btn:hover{background:#fff;color:var(--black)}
+details.round>summary .btn.red{background:var(--red);border-color:var(--red)}
+.round-body{padding:1.1rem}
+.debates{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1.1rem}
+.deb{border:2px solid var(--black);background:#fff}
+.deb-h{padding:.6rem .75rem;border-bottom:2px solid var(--black);display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.deb-h b{font-family:var(--head);text-transform:uppercase;font-size:.85rem;white-space:nowrap}
+.deb-h select{padding:.3rem .4rem;font-size:.82rem;border-width:1px;flex:1;min-width:180px}
+.deb-h input{padding:.3rem .4rem;font-size:.82rem;border-width:1px;width:7rem}
 .sides{display:grid;grid-template-columns:1fr 1fr}
-.side{padding:.6rem .7rem;display:flex;flex-direction:column;gap:.4rem}
-.side.pro{background:var(--pro-l)}
-.side.con{background:var(--con-l)}
-.side h4{margin:0;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
-.side.pro h4{color:var(--pro)} .side.con h4{color:var(--con)}
-.slot{display:flex;align-items:center;gap:.45rem;background:#fff;border-radius:9px;padding:.4rem .5rem;cursor:pointer;border:2px solid transparent;transition:.12s;font-weight:600;min-height:2.3rem}
-.slot:hover{border-color:#d7d3cb}
-.slot.sel{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
-.slot .tag{flex:none;font-size:.72rem;font-weight:800;color:#fff;border-radius:6px;padding:.1rem .35rem}
-.pro .slot .tag{background:var(--pro)} .con .slot .tag{background:var(--con)}
-.slot .empty{color:#aaa;font-weight:500;font-style:italic}
-.deb-f{padding:.55rem .8rem;display:flex;gap:.4rem;border-top:1px solid var(--line);flex-wrap:wrap}
-.deb-f .btn{padding:.35rem .65rem;font-size:.85rem}
-.spare{margin-top:1rem;border:1px dashed #cfcbc2;border-radius:12px;padding:.7rem .8rem;background:#fcfbf9}
+.side{padding:.65rem .7rem;display:flex;flex-direction:column;gap:.4rem}
+.side.pro{background:var(--pro)} .side.con{background:var(--con)}
+.side h4{margin:0;font-family:var(--head);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.slot{display:flex;align-items:center;gap:.45rem;background:#fff;padding:.42rem .5rem;cursor:pointer;border:2px solid transparent;font-weight:700;min-height:2.35rem;transition:.12s}
+.slot:hover{border-color:var(--black)}
+.slot.sel{border-color:var(--black);box-shadow:0 0 0 3px var(--mint)}
+.slot .tag{flex:none;font-size:.7rem;font-weight:900;color:#fff;padding:.08rem .35rem;background:var(--black)}
+.slot .empty{color:#999;font-weight:500;font-style:italic}
+.deb-f{padding:.55rem .75rem;display:flex;gap:.4rem;border-top:2px solid var(--black);flex-wrap:wrap}
+.spare{margin-top:1rem;border:2px dashed var(--black);padding:.7rem .8rem}
 .spare .slots{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
-.spare .slot{background:#f1efea}
-.hint{font-size:.85rem;color:var(--muted)}
+.spare .slot{background:var(--grey)}
 
-/* Bühne / Timer */
-#stage{background:linear-gradient(180deg,#fff 0%,#f6f4f0 100%);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:1.2rem;position:relative;overflow:hidden}
-#stage:fullscreen{border-radius:0;padding:2.2vw;display:flex;flex-direction:column;justify-content:center;background:#fff}
-#stage.flash::after{content:"";position:absolute;inset:0;background:var(--flash,rgba(217,144,0,.25));animation:flash .9s ease-out forwards;pointer-events:none}
+/* Bühne (Laptop) */
+#stage{border:2px solid var(--black);padding:1.3rem;position:relative;overflow:hidden;background:#fff}
+#stage.flash::after{content:"";position:absolute;inset:0;background:var(--flash);animation:flash .9s ease-out forwards;pointer-events:none}
 @keyframes flash{from{opacity:1}to{opacity:0}}
 .st-topic{text-align:center;margin-bottom:1rem}
-.st-topic .lbl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.st-topic h2{font-size:clamp(1.3rem,2.6vw,2.4rem);margin:.2em auto 0;max-width:30ch}
-.timeline{display:flex;gap:3px;margin:0 0 1.2rem;user-select:none}
-.tl-seg{flex:var(--w);background:#e9e6e0;border-radius:6px;height:34px;position:relative;cursor:pointer;overflow:hidden;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#6b6f7c;min-width:26px}
-.tl-seg .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(0,0,0,.08)}
+.st-topic .lbl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.st-topic h2{font-size:clamp(1.15rem,2.2vw,1.9rem);margin:.3em auto 0;max-width:34ch}
+.timeline{display:flex;gap:3px;margin:0 0 .3rem;user-select:none}
+.tl-seg{flex:var(--w);background:var(--grey);height:30px;position:relative;cursor:pointer;overflow:hidden;display:grid;place-items:center;font-size:.7rem;font-weight:900;min-width:24px}
+.tl-seg .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(0,0,0,.18)}
 .tl-seg span{position:relative}
-.tl-seg.pro{background:var(--pro-l);color:var(--pro)}
-.tl-seg.con{background:var(--con-l);color:var(--con)}
-.tl-seg.free{background:#ecebf5;color:#4b4c7a}
-.tl-seg.done{opacity:.55}
-.tl-seg.cur{outline:3px solid var(--ink);outline-offset:1px;opacity:1}
-.tl-labels{display:flex;gap:3px;margin-top:-.9rem;margin-bottom:1rem;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tl-seg.pro{background:var(--pro);color:#fff}
+.tl-seg.con{background:var(--con);color:#fff}
+.tl-seg.free{background:var(--mint)}
+.tl-seg.prep{background:var(--purple);color:#fff}
+.tl-seg.done{opacity:.35}
+.tl-seg.cur{outline:3px solid var(--black);outline-offset:2px;opacity:1}
+.tl-labels{display:flex;gap:3px;margin-bottom:1.1rem;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .tl-labels div{text-align:center}
-.arena{display:grid;grid-template-columns:1fr minmax(260px,1.1fr) 1fr;gap:1.2rem;align-items:center}
+.arena{display:grid;grid-template-columns:1fr minmax(250px,1.1fr) 1fr;gap:1.2rem;align-items:center}
 @media(max-width:900px){.arena{grid-template-columns:1fr 1fr}.arena .center{grid-column:1/-1;order:-1}}
 .team{display:flex;flex-direction:column;gap:.8rem}
-.team h3{margin:0;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.team h3{margin:0;text-align:center}
 .team.pro h3{color:var(--pro)} .team.con h3{color:var(--con)}
-.spk{background:#fff;border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;transition:.25s;position:relative}
-.spk .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:1rem}
+.spk{border:2px solid var(--black);padding:.75rem .9rem;display:flex;align-items:center;gap:.8rem;transition:.25s;position:relative;background:#fff}
+.spk .av{flex:none;width:46px;height:46px;display:grid;place-items:center;font-weight:900;color:#fff;font-family:var(--head);font-size:.85rem}
 .team.pro .av{background:var(--pro)} .team.con .av{background:var(--con)}
-.spk .nm{font-weight:800;font-size:clamp(1rem,1.5vw,1.35rem);line-height:1.1}
-.spk .rl{font-size:.78rem;color:var(--muted);font-weight:700}
-.spk .talk{font-size:.78rem;color:var(--muted);margin-top:.15rem}
-.spk.active{transform:scale(1.04)}
-.team.pro .spk.active{border-color:var(--pro);box-shadow:0 0 0 5px var(--pro-l),0 10px 24px rgba(27,101,166,.18)}
-.team.con .spk.active{border-color:var(--con);box-shadow:0 0 0 5px var(--con-l),0 10px 24px rgba(194,82,8,.18)}
-.spk.dim{opacity:.5}
+.spk .nm{font-weight:800;font-size:1.2rem;line-height:1.1}
+.spk .rl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.spk .talk{font-size:.75rem;color:var(--muted);margin-top:.1rem}
+.team.pro .spk.active{background:var(--pro);color:#fff;border-color:var(--pro)}
+.team.con .spk.active{background:var(--con);color:#fff;border-color:var(--con)}
+.spk.active .av{background:#fff!important;color:var(--black)}
+.spk.active .rl,.spk.active .talk{color:rgba(255,255,255,.85)}
+.spk.dim{opacity:.4}
 .spk.clickable{cursor:pointer}
-.spk.talking::after{content:"spricht";position:absolute;top:-.6rem;right:.8rem;background:var(--ink);color:#fff;font-size:.65rem;font-weight:800;padding:.1rem .45rem;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.spk.talking{box-shadow:0 0 0 4px var(--mint)}
 .center{text-align:center}
-.phase-name{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.9rem;color:var(--brand)}
-.phase-sub{color:var(--muted);font-size:.9rem;min-height:1.3em}
-.ring{position:relative;width:min(300px,70vw);aspect-ratio:1;margin:.6rem auto}
-#stage:fullscreen .ring{width:min(36vh,30vw)}
+.phase-name{font-family:var(--head);text-transform:uppercase;font-size:.95rem}
+.phase-sub{color:var(--muted);font-size:.9rem;min-height:1.3em;font-weight:600}
+.ring{position:relative;width:min(270px,70vw);aspect-ratio:1;margin:.5rem auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .bg{stroke:#ebe8e2}
-.ring .fg{stroke:var(--ok);transition:stroke .3s,stroke-dashoffset .25s linear;stroke-linecap:round}
+.ring .bg{stroke:var(--grey)}
+.ring .fg{stroke:var(--black);transition:stroke .3s,stroke-dashoffset .25s linear}
 .ring.warn .fg{stroke:var(--warn)}
-.ring.over .fg{stroke:var(--over)}
+.ring.over .fg{stroke:var(--red)}
 .ring .time{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
-.ring .t{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#stage:fullscreen .ring .t{font-size:min(9vh,7vw)}
-.ring.over .t{color:var(--over)}
-.ring .tsub{font-size:.85rem;color:var(--muted);font-weight:600}
-.controls{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
-.controls .btn{min-width:46px;justify-content:center}
-.jury-row{margin-top:1.3rem;display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap}
-.jury-row .seat{background:#f0eee9;border-radius:10px;padding:.35rem .8rem;font-size:.8rem;font-weight:700;color:var(--muted)}
-.rule-hint{margin-top:1rem;text-align:center;font-size:.9rem;color:var(--muted);min-height:1.4em}
-.kbd{display:inline-block;border:1px solid #cfcbc2;border-bottom-width:2px;border-radius:5px;padding:0 .35em;font-size:.78em;font-family:ui-monospace,monospace;background:#fff}
-#stage:fullscreen .hide-fs{display:none}
+.ring .t{font-family:var(--head);font-size:clamp(2.4rem,5.5vw,4rem);font-variant-numeric:tabular-nums}
+.ring.over .t{color:var(--red)}
+.ring .tsub{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.controls{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.5rem}
+.rule-hint{margin-top:1rem;text-align:center;font-size:.9rem;font-weight:600;min-height:1.4em}
+.kbd{display:inline-block;border:1.5px solid var(--black);border-bottom-width:3px;padding:0 .35em;font-size:.78em;font-family:ui-monospace,monospace;background:#fff}
 
 /* Jury */
-.score-table input{width:4.2rem;text-align:center;padding:.35rem}
-.score-table td.tot{font-weight:800;font-size:1.05rem;text-align:center}
-.score-table tr.pro td:first-child{border-left:4px solid var(--pro)}
-.score-table tr.con td:first-child{border-left:4px solid var(--con)}
-.score-table textarea{min-height:2.4rem;padding:.35rem .5rem;font-size:.85rem}
-.rank1{background:#fff6d6}
-.medal{font-weight:800}
+.score-table input{width:4.2rem;text-align:center;padding:.35rem;border-width:1px}
+.score-table td.tot{font-family:var(--head);font-size:1.1rem;text-align:center}
+.score-table tr.pro td:first-child{border-left:6px solid var(--pro)}
+.score-table tr.con td:first-child{border-left:6px solid var(--con)}
+.score-table textarea{min-height:2.4rem;padding:.35rem .5rem;font-size:.85rem;border-width:1px}
+.rank1{background:#e8fff6}
 
 /* Ablauf */
-.phase-cards{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:1rem}
-@media(max-width:820px){.phase-cards{grid-template-columns:1fr}}
-.pcard{border-radius:14px;padding:1rem;border:1px solid var(--line);background:#fff;position:relative}
-.pcard .dur{font-size:1.6rem;font-weight:800;color:var(--brand)}
-.pcard ol{margin:.3rem 0 0;padding-left:1.2rem}
+.phase-cards{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:1.1rem}
+@media(max-width:860px){.phase-cards{grid-template-columns:1fr}}
+.pcard{border:2px solid var(--black);padding:1.1rem}
+.pcard .dur{font-family:var(--head);font-size:1.7rem;margin:.2rem 0}
+.pcard.mid{background:var(--mint)}
 .order{display:flex;gap:.3rem;margin:.5rem 0}
-.order span{flex:1;text-align:center;border-radius:8px;padding:.3rem 0;font-weight:800;font-size:.8rem}
-.order .p{background:var(--pro-l);color:var(--pro)} .order .c{background:var(--con-l);color:var(--con)}
+.order span{flex:1;text-align:center;padding:.3rem 0;font-weight:900;font-size:.8rem;color:#fff}
+.order .p{background:var(--pro)} .order .c{background:var(--con)}
 .crit{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
-@media(max-width:820px){.crit{grid-template-columns:1fr 1fr}}
-.crit div{background:#faf9f6;border:1px solid var(--line);border-radius:12px;padding:.8rem}
-.crit b{display:block;color:var(--brand-d)}
+@media(max-width:860px){.crit{grid-template-columns:1fr 1fr}}
+.crit div{border:2px solid var(--black);padding:.85rem}
+.crit b{display:block;font-family:var(--head);text-transform:uppercase;font-size:.85rem;margin-bottom:.3rem}
 .seating{display:block;max-width:560px;margin:0 auto}
 
-footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:.8rem;text-align:center}
-
-.toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:10px;font-weight:600;transition:.3s;z-index:50}
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(200%);background:var(--black);color:#fff;padding:.65rem 1.1rem;font-weight:700;transition:.3s;z-index:200;border-left:6px solid var(--mint)}
 .toast.show{transform:translateX(-50%) translateY(0)}
+body.presenting .toast{display:none}
+
+/* =================== PRÄSENTATION =================== */
+#pres{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center;cursor:default}
+#pres[hidden]{display:none}
+body.presenting{overflow:hidden}
+.deck{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;overflow:hidden;container-type:size;background:#fff;color:var(--black)}
+.deck *{box-sizing:border-box}
+.deck .slide{position:absolute;inset:0;animation:slideIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideIn{from{transform:translateX(4cqw)}to{transform:none}}
+.deck .H{font-family:var(--head);font-weight:700;text-transform:uppercase;line-height:1;letter-spacing:.005em}
+.deck .kicker{font-family:var(--head);text-transform:uppercase;font-size:1.5cqw;letter-spacing:.12em}
+.deck .bar{position:absolute;transform:rotate(-24deg);transform-origin:center}
+.pres-progress{position:absolute;left:0;bottom:0;height:.45cqw;background:var(--mint);transition:width .4s;z-index:5}
+.pres-count{position:absolute;right:2cqw;bottom:1.4cqw;font-weight:800;font-size:1cqw;letter-spacing:.08em;opacity:.55;z-index:5}
+
+/* Titel */
+.s-title{background:#000;color:#fff}
+.s-title .wrap{position:absolute;left:7cqw;top:50%;transform:translateY(-55%);z-index:2}
+.s-title .H{font-size:var(--ts,8cqw);max-width:84cqw}
+.s-title .sub{margin-top:2.4cqw;display:inline-block;background:var(--mint);color:#000;font-family:var(--head);text-transform:uppercase;font-size:1.9cqw;padding:.6cqw 1.2cqw}
+.s-title .meta{margin-top:1.6cqw;font-size:1.7cqw;font-weight:600;color:#ccc}
+.s-title .b1{width:80cqw;height:3.2cqw;background:var(--mint);right:-22cqw;bottom:22cqw}
+.s-title .b2{width:80cqw;height:1.6cqw;background:var(--purple);right:-26cqw;bottom:15cqw}
+.s-title .b3{width:80cqw;height:4.6cqw;background:var(--red);right:-30cqw;bottom:5cqw}
+.s-title .bubbles{position:absolute;right:7cqw;top:7cqw;width:15cqw}
+
+/* Ablauf-Folie */
+.s-ablauf{padding:5cqw 6cqw}
+.s-ablauf .H.ttl{font-size:3.6cqw;margin-bottom:3.2cqw}
+.s-ablauf .cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:2cqw;height:31cqw}
+.s-ablauf .col{border:.3cqw solid #000;padding:2cqw;display:flex;flex-direction:column}
+.s-ablauf .col.mid{background:var(--mint)}
+.s-ablauf .num{font-family:var(--head);font-size:1.3cqw;letter-spacing:.1em}
+.s-ablauf .nm{font-family:var(--head);text-transform:uppercase;font-size:2cqw;margin:.6cqw 0 1cqw;line-height:1.05}
+.s-ablauf .dur{font-family:var(--head);font-size:2.9cqw;line-height:1;white-space:nowrap}
+.s-ablauf .ord{display:flex;gap:.4cqw;margin:1.4cqw 0}
+.s-ablauf .ord span{flex:1;text-align:center;color:#fff;font-weight:900;font-size:1.4cqw;padding:.5cqw 0}
+.s-ablauf .ord .p{background:var(--pro)} .s-ablauf .ord .c{background:var(--con)}
+.s-ablauf p{font-size:1.45cqw;margin:auto 0 0;font-weight:600;line-height:1.3}
+.s-ablauf .bell{margin-top:2cqw;display:flex;gap:3cqw;font-size:1.45cqw;font-weight:700}
+.s-ablauf .bell b{font-family:var(--head);font-weight:700}
+
+/* Runde */
+.s-round{background:#000;color:#fff}
+.s-round .wrap{position:absolute;left:7cqw;right:7cqw;top:50%;transform:translateY(-50%);z-index:2}
+.s-round .big{font-size:12cqw;display:flex;align-items:baseline;gap:2.5cqw}
+.s-round .big .no{color:var(--mint)}
+.s-round .nm{font-family:var(--head);text-transform:uppercase;font-size:2.6cqw;margin-top:1.2cqw;-webkit-text-stroke:.12cqw #fff;color:transparent}
+.s-round .topic{margin-top:3cqw;font-size:2.4cqw;font-weight:700;max-width:70cqw;border-left:.8cqw solid var(--red);padding-left:1.6cqw;line-height:1.2}
+.s-round .b1{width:60cqw;height:2.6cqw;background:var(--red);right:-16cqw;bottom:6cqw}
+.s-round .b2{width:60cqw;height:1.3cqw;background:var(--purple);right:-20cqw;bottom:1.5cqw}
+
+/* Übersicht */
+.s-overview{padding:4.5cqw 5cqw}
+.s-overview .H.ttl{font-size:3.2cqw;margin-bottom:.6cqw}
+.s-overview .kick{font-size:1.6cqw;font-weight:700;margin-bottom:2.4cqw;color:var(--muted)}
+.s-overview .grid{display:grid;gap:1.4cqw;height:var(--gh,32cqw);grid-auto-rows:1fr}
+.s-overview .dc{border:.25cqw solid #000;display:grid;grid-template-columns:auto 1fr 1fr}
+.s-overview .dc .lab{background:#000;color:#fff;font-family:var(--head);display:grid;place-items:center;align-content:center;padding:0 1.6cqw;min-width:8cqw;font-size:2cqw;text-align:center;line-height:1.15}
+.s-overview .dc .lab small{display:block;font-family:var(--body);font-weight:700;font-size:1cqw;color:var(--mint);text-transform:none}
+.s-overview .dc .sd{display:flex;align-items:center;gap:.4cqw;flex-wrap:wrap;padding:1cqw 1.6cqw;color:#fff;font-weight:800;font-size:var(--fs,1.8cqw);line-height:1.25}
+.s-overview .dc .sd.p{background:var(--pro)} .s-overview .dc .sd.c{background:var(--con)}
+.s-overview .dc .sd i{font-style:normal;font-family:var(--head);font-size:.62em;opacity:.8;margin-right:.6cqw}
+.s-overview .spare{margin-top:1.6cqw;font-size:1.4cqw;font-weight:700;border:0;padding:0}
+
+/* Debatte (Zuordnung) */
+.s-debate{display:grid;grid-template-rows:auto 1fr}
+.s-debate .top{background:#000;color:#fff;padding:2.6cqw 5cqw 2.4cqw;position:relative;z-index:3}
+.s-debate .top .kicker{color:var(--mint)}
+.s-debate .top .q{font-family:var(--head);text-transform:uppercase;font-size:var(--qs,3cqw);line-height:1.08;margin-top:.8cqw;max-width:88cqw}
+.s-debate .split{position:relative;display:grid;grid-template-columns:1fr 1fr}
+.s-debate .half{position:relative;padding:3cqw 5cqw;display:flex;flex-direction:column;justify-content:center;gap:2cqw;color:#fff}
+.s-debate .half.pro{background:var(--pro);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);margin-right:-4cqw;z-index:1}
+.s-debate .half.con{background:var(--con);padding-left:9cqw;align-items:flex-end;text-align:right}
+.s-debate .side{font-family:var(--head);font-size:6cqw;line-height:.9;letter-spacing:.01em}
+.s-debate .who{display:flex;flex-direction:column;gap:1.2cqw}
+.s-debate .half.con .who{align-items:flex-end}
+.s-debate .p{display:flex;align-items:center;gap:1.4cqw}
+.s-debate .half.con .p{flex-direction:row-reverse}
+.s-debate .p .r{font-family:var(--head);font-size:2cqw;background:#fff;color:#000;padding:.5cqw .8cqw;min-width:4.4cqw;text-align:center}
+.s-debate .p .n{font-weight:900;font-size:var(--ns,5cqw);line-height:1;min-height:5cqw}
+.s-debate .p .n.spin{opacity:.55;filter:blur(.08cqw)}
+.s-debate .p .n.land{animation:land .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.s-debate .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:4;background:var(--mint);color:#000;font-family:var(--head);font-size:3.2cqw;padding:1cqw 1.6cqw;box-shadow:.5cqw .5cqw 0 #000}
+.s-debate .room{position:absolute;right:5cqw;top:2.6cqw;background:var(--mint);color:#000;font-weight:900;font-size:1.3cqw;padding:.3cqw .9cqw;text-transform:uppercase;letter-spacing:.05em}
+
+/* Timer-Folie */
+.s-timer{display:grid;grid-template-rows:auto 1fr auto;padding:2.4cqw 3.6cqw 2.6cqw;gap:1.2cqw}
+.s-timer.flash::after{content:"";position:absolute;inset:0;background:var(--flash);animation:flash 1s ease-out forwards;pointer-events:none}
+.s-timer .head{display:flex;align-items:center;gap:1.6cqw;border-bottom:.25cqw solid #000;padding-bottom:1.2cqw}
+.s-timer .tag{background:#000;color:#fff;font-family:var(--head);font-size:1.1cqw;padding:.5cqw .9cqw;white-space:nowrap;letter-spacing:.05em}
+.s-timer .q{font-family:var(--head);text-transform:uppercase;font-size:var(--qs,1.9cqw);line-height:1.1}
+.s-timer .main{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:2.2cqw;align-items:center}
+.s-timer .team{display:flex;flex-direction:column;gap:1.4cqw}
+.s-timer .lbl{font-family:var(--head);font-size:2cqw;letter-spacing:.06em}
+.s-timer .team.pro .lbl{color:var(--pro)} .s-timer .team.con .lbl{color:var(--con);text-align:right}
+.s-timer .sp{border:.3cqw solid #000;padding:1.3cqw 1.5cqw;display:flex;align-items:center;gap:1.3cqw;transition:.3s;background:#fff;position:relative;cursor:pointer}
+.s-timer .team.con .sp{flex-direction:row-reverse;text-align:right}
+.s-timer .sp .r{flex:none;font-family:var(--head);font-size:1.5cqw;color:#fff;width:5cqw;height:5cqw;display:grid;place-items:center}
+.s-timer .team.pro .sp .r{background:var(--pro)} .s-timer .team.con .sp .r{background:var(--con)}
+.s-timer .sp .n{font-weight:900;font-size:2.7cqw;line-height:1.05}
+.s-timer .sp .tk{font-size:1.15cqw;font-weight:700;opacity:.75;margin-top:.2cqw}
+.s-timer .team.pro .sp.on{background:var(--pro);border-color:var(--pro);color:#fff;transform:scale(1.05)}
+.s-timer .team.con .sp.on{background:var(--con);border-color:var(--con);color:#fff;transform:scale(1.05)}
+.s-timer .sp.on .r{background:#fff!important;color:#000}
+.s-timer .sp.off{opacity:.3}
+.s-timer .sp.talk{box-shadow:0 0 0 .6cqw var(--mint)}
+.s-timer .sp.talk::after{content:"SPRICHT";position:absolute;top:-1.1cqw;left:50%;transform:translateX(-50%);background:var(--mint);color:#000;font-family:var(--head);font-size:.95cqw;padding:.2cqw .7cqw}
+.s-timer .ctr{text-align:center;position:relative}
+.s-timer .phase{display:inline-block;font-family:var(--head);text-transform:uppercase;font-size:1.6cqw;background:#000;color:#fff;padding:.6cqw 1.3cqw}
+.s-timer .phase.free{background:var(--mint);color:#000}
+.s-timer .phase.prep{background:var(--purple)}
+.s-timer .whom{font-weight:800;font-size:1.7cqw;margin-top:.8cqw;min-height:2.2cqw}
+.s-timer .ringbox{position:relative;width:24cqw;height:24cqw;margin:1cqw auto 0}
+.s-timer .ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.s-timer .ringbox .bg{stroke:var(--grey)}
+.s-timer .ringbox .fg{stroke:#000;transition:stroke .3s,stroke-dashoffset .25s linear}
+.s-timer .ringbox.warn .fg{stroke:var(--warn)}
+.s-timer .ringbox.over .fg{stroke:var(--red)}
+.s-timer .clock{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.s-timer .clock .t{font-family:var(--head);font-size:5.4cqw;line-height:1;font-variant-numeric:tabular-nums}
+.s-timer .ringbox.over .t{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.s-timer .clock .st{font-weight:800;font-size:1.05cqw;letter-spacing:.1em;text-transform:uppercase;margin-top:.5cqw;color:var(--muted)}
+.s-timer .tl{display:flex;gap:.25cqw}
+.s-timer .tl div{height:2.4cqw;flex:var(--w);background:var(--grey);display:grid;place-items:center;font-weight:900;font-size:.95cqw;position:relative;overflow:hidden}
+.s-timer .tl div i{position:absolute;inset:0 auto 0 0;background:rgba(0,0,0,.22);width:0}
+.s-timer .tl div span{position:relative}
+.s-timer .tl .pro{background:var(--pro);color:#fff} .s-timer .tl .con{background:var(--con);color:#fff}
+.s-timer .tl .free{background:var(--mint)} .s-timer .tl .prep{background:var(--purple);color:#fff}
+.s-timer .tl .done{opacity:.3}
+.s-timer .tl .cur{outline:.25cqw solid #000;outline-offset:.2cqw}
+.s-timer .rule{text-align:center;font-size:1.35cqw;font-weight:700;margin-top:.9cqw;min-height:1.8cqw}
+
+/* Siegerehrung */
+.s-rank{background:#000;color:#fff;padding:4cqw 6cqw;display:flex;flex-direction:column}
+.s-rank .H.ttl{font-size:4cqw}
+.s-rank .podium{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2cqw;align-items:end;margin-top:2cqw}
+.s-rank .pl{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.s-rank .pl .nm{font-weight:900;font-size:3.4cqw;margin-bottom:1.2cqw;text-align:center;line-height:1.05;opacity:0;transform:translateY(2cqw);transition:.6s cubic-bezier(.2,1.4,.4,1)}
+.s-rank .pl .pts{font-size:1.4cqw;font-weight:700;color:#bbb;margin-bottom:1cqw;opacity:0;transition:.6s .1s}
+.s-rank .pl .blk{width:100%;display:grid;place-items:center;font-family:var(--head);font-size:6cqw;color:#000}
+.s-rank .pl.p1 .blk{height:20cqw;background:var(--mint)}
+.s-rank .pl.p2 .blk{height:14cqw;background:#fff}
+.s-rank .pl.p3 .blk{height:9cqw;background:var(--purple);color:#fff}
+.s-rank .pl.show .nm,.s-rank .pl.show .pts{opacity:1;transform:none}
+.s-rank .hintx{position:absolute;right:6cqw;top:5cqw;font-size:1.2cqw;color:#888;font-weight:700}
+
+/* Steuerleiste */
+.pres-ctl{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);display:flex;gap:.4rem;background:rgba(20,20,20,.88);padding:.45rem;border-radius:999px;z-index:110;transition:opacity .4s}
+.pres-ctl.hide{opacity:0;pointer-events:none}
+.pres-ctl button{background:transparent;border:0;color:#fff;font-weight:800;font-size:.95rem;padding:.45rem .8rem;border-radius:999px;cursor:pointer}
+.pres-ctl button:hover{background:rgba(255,255,255,.15)}
+.pres-ctl select{background:#222;color:#fff;border:0;border-radius:999px;padding:.35rem .6rem;font-size:.85rem;max-width:280px}
+#pres.idle{cursor:none}
 
 /* Druck */
 @media print{
-  header.top,nav,footer,.no-print,.deb-f,.hint,.toast{display:none!important}
-  body{background:#fff}
+  header.top,nav,.no-print,.deb-f,.hint,.toast,#pres{display:none!important}
   main{padding:0}
   section.tab{display:none!important}
   section.tab.print-me{display:block!important}
-  .card,details.round,.deb{box-shadow:none;break-inside:avoid}
-  details.round>summary .chev{display:none}
-  .side.pro,.side.con{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,details.round,.deb{break-inside:avoid}
+  .side,details.round>summary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -236,17 +393,18 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 
 <header class="top">
   <div class="top-inner">
-    <div class="logo" aria-label="JD-Planer">
-      <svg viewBox="0 0 48 38" aria-hidden="true"><path d="M4 4h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H13l-6 5v-5H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#fff"/><path d="M22 14h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-3v5l-6-5H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#ffb8c2" opacity=".95"/><text x="9" y="17.5" font-size="9" font-weight="800" fill="#c4122f" font-family="system-ui,sans-serif">PRO</text><text x="23.5" y="27.5" font-size="7.6" font-weight="800" fill="#8f0c22" font-family="system-ui,sans-serif">CON</text></svg>
-      <div>JD-Planer<small>Werkzeug für Schuldebatten</small></div>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 40" aria-hidden="true"><path d="M3 3h24v16H12l-6 5v-5H3z" fill="none" stroke="#1d7be3" stroke-width="3.2" stroke-linejoin="round"/><path d="M45 15H21v16h15l6 5v-5h3z" fill="none" stroke="#e6012c" stroke-width="3.2" stroke-linejoin="round"/></svg>
+      <div>JD-Planer<small>Debatten planen · auslosen · präsentieren</small></div>
     </div>
     <nav class="tabs" role="tablist">
-      <button data-tab="start" class="on"><span class="num">1</span>Teilnehmende</button>
-      <button data-tab="themen"><span class="num">2</span>Themen</button>
-      <button data-tab="runden"><span class="num">3</span>Runden &amp; Lose</button>
-      <button data-tab="debatte"><span class="num">4</span>Debatte</button>
-      <button data-tab="jury"><span class="num">5</span>Jury</button>
-      <button data-tab="ablauf"><span class="num">i</span>Ablauf &amp; Regeln</button>
+      <button data-tab="start" class="on">Teilnehmende</button>
+      <button data-tab="themen">Themen</button>
+      <button data-tab="runden">Runden</button>
+      <button data-tab="debatte">Timer</button>
+      <button data-tab="jury">Jury</button>
+      <button data-tab="ablauf">Ablauf</button>
+      <button class="pres-btn" id="btnPresent">▶ Präsentation</button>
     </nav>
   </div>
 </header>
@@ -256,44 +414,39 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 <!-- 1 TEILNEHMENDE -->
 <section class="tab on" id="tab-start">
   <div class="hero">
-    <div>
-      <h1>Debatten planen, <em>auslosen</em>, leiten und bewerten.</h1>
-      <p class="muted">Namen eintragen – der JD-Planer verteilt automatisch die Positionen <b>Pro&nbsp;1, Pro&nbsp;2, Contra&nbsp;1, Contra&nbsp;2</b>, sorgt in der Rückrunde für den Seitenwechsel, nimmt die Zeit mit Klingelzeichen und hilft der Jury beim Auswerten.</p>
-    </div>
-    <div class="notice">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <div><b>Datenschutzfreundlich:</b> Alle Namen bleiben ausschließlich auf diesem Gerät. Es gibt keinen Server, keine Cookies, kein Tracking und keine externen Schriften. <span id="persistInfo"></span></div>
-    </div>
+    <div class="slash s1"></div><div class="slash s2"></div><div class="slash s3"></div>
+    <h1>Eintragen. Auslosen. Debattieren.</h1>
+    <p>Namen eintragen, Positionen <b>Pro&nbsp;1, Pro&nbsp;2, Contra&nbsp;1, Contra&nbsp;2</b> auslosen lassen und alles im großen Präsentationsmodus am Smartboard zeigen – mit Timer, Klingelzeichen und Siegerehrung.</p>
+    <div class="row"><button class="btn red big" data-goto="runden">Runde auslosen</button><button class="btn big" onclick="openPres()">▶ Präsentation</button></div>
   </div>
 
   <div class="grid2">
     <div class="card">
       <h3>Namen eintragen</h3>
-      <p class="hint">Ein Name pro Zeile (oder durch Komma getrennt). Tipp: Vornamen oder Kürzel genügen.</p>
+      <p class="hint">Ein Name pro Zeile (oder durch Komma getrennt).</p>
       <textarea id="namesInput" placeholder="Anna&#10;Ben&#10;Can&#10;Dilara&#10;…" spellcheck="false"></textarea>
-      <div class="row" style="margin-top:.6rem">
+      <div class="row" style="margin-top:.7rem">
         <button class="btn" id="btnDemo">Beispielnamen</button>
-        <button class="btn danger" id="btnClearNames">Liste leeren</button>
+        <button class="btn ghost" id="btnClearNames">Liste leeren</button>
         <span class="spacer"></span>
-        <button class="btn primary" data-goto="themen">Weiter zu den Themen →</button>
+        <button class="btn primary" data-goto="themen">Weiter →</button>
       </div>
     </div>
     <div class="card">
       <h3>Überblick</h3>
       <div class="grid3" style="margin-bottom:1rem">
         <div class="statbox"><div class="stat" id="stN">0</div><small>Personen</small></div>
-        <div class="statbox"><div class="stat" id="stD">0</div><small>Debatten je Runde</small></div>
-        <div class="statbox"><div class="stat" id="stR">0</div><small>ohne Debatte*</small></div>
+        <div class="statbox"><div class="stat" id="stD">0</div><small>Debatten/Runde</small></div>
+        <div class="statbox"><div class="stat" id="stR">0</div><small>ohne Debatte</small></div>
       </div>
-      <p class="hint">* Bei einer Anzahl, die nicht durch 4 teilbar ist, übernehmen die übrigen Personen z.&nbsp;B. Zeitnahme oder Jury – in der nächsten Runde sind sie bevorzugt dran.</p>
+      <p class="hint">Geht die Zahl nicht durch 4 auf, übernehmen die übrigen Personen Zeitnahme oder Jury – in der nächsten Runde sind sie zuerst dran.</p>
       <div class="namechips" id="nameChips"></div>
-      <div id="dupWarn" class="hint" style="color:var(--brand);margin-top:.5rem"></div>
+      <div id="dupWarn" class="hint" style="color:var(--red);margin-top:.5rem"></div>
     </div>
   </div>
 
   <div class="card" id="historyCard">
     <h3>Bisherige Einsätze</h3>
-    <p class="hint">Wird für die faire Auslosung der nächsten Runde genutzt (Seitenwechsel, neue Gegenüber, Pausen gerecht verteilen).</p>
     <div style="overflow:auto"><table id="historyTable"></table></div>
   </div>
 </section>
@@ -303,31 +456,26 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
   <div class="grid2">
     <div class="card">
       <h3>Streitfragen</h3>
-      <p class="hint">Debattenfragen sind Entscheidungsfragen, meist mit „Soll …?“ formuliert – sie verlangen eine konkrete Maßnahme.</p>
-      <div class="row" style="margin-bottom:.6rem">
+      <p class="hint">Debattenfragen sind Entscheidungsfragen – meist „Soll …?“ – und verlangen eine konkrete Maßnahme.</p>
+      <div class="row" style="margin-bottom:.6rem;flex-wrap:nowrap">
         <input type="text" id="topicInput" placeholder="Soll … ?">
-        <button class="btn primary" id="btnAddTopic">Hinzufügen</button>
+        <button class="btn primary" id="btnAddTopic">+</button>
       </div>
       <ul class="topiclist" id="topicList"></ul>
-      <div class="row" style="margin-top:.7rem">
-        <button class="btn ghost" id="btnTopicDefaults">Beispielthemen wiederherstellen</button>
-      </div>
+      <div class="row" style="margin-top:.7rem"><button class="btn ghost sm" id="btnTopicDefaults">Beispielthemen wiederherstellen</button></div>
     </div>
     <div>
       <div class="card">
         <h3>Thema auslosen</h3>
-        <div class="draw" id="drawOut">–</div>
-        <div class="row" style="margin-top:.7rem;justify-content:center">
-          <button class="btn primary big" id="btnDraw">🎲 Zufälliges Thema</button>
-        </div>
+        <div class="draw" id="drawOut">?</div>
+        <div class="row" style="margin-top:.8rem;justify-content:center"><button class="btn red big" id="btnDraw">Zufälliges Thema</button></div>
       </div>
-      <div class="card">
+      <div class="card soft">
         <h3>Gute Streitfragen …</h3>
         <ul style="margin:.2rem 0;padding-left:1.2rem">
-          <li>fragen nach einer <b>Maßnahme</b>, die etwas am bestehenden Zustand ändert („Soll … eingeführt / abgeschafft / verboten werden?“),</li>
+          <li>fragen nach einer <b>Maßnahme</b> („Soll … eingeführt / abgeschafft / verboten werden?“),</li>
           <li>sind <b>offen</b> – es gibt gute Gründe für beide Seiten,</li>
-          <li>sind für die Altersgruppe <b>verständlich</b> und gut vorzubereiten,</li>
-          <li>werden bei Schulwettbewerben meist <b>einige Tage im Voraus</b> bekannt gegeben, die Positionen aber erst kurz vorher ausgelost.</li>
+          <li>sind für die Altersgruppe <b>verständlich</b> und gut vorzubereiten.</li>
         </ul>
       </div>
     </div>
@@ -337,10 +485,10 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 <!-- 3 RUNDEN -->
 <section class="tab" id="tab-runden">
   <div class="card no-print">
-    <div class="row" style="align-items:flex-start">
-      <div style="flex:1;min-width:260px">
+    <div class="row" style="align-items:flex-start;gap:1.4rem">
+      <div style="flex:1;min-width:280px">
         <h3>Neue Runde auslosen</h3>
-        <div class="grid2" style="gap:.7rem">
+        <div class="grid2" style="gap:.8rem">
           <label class="field"><span>Name der Runde</span><input type="text" id="roundName"></label>
           <label class="field"><span>Thema</span>
             <select id="topicMode">
@@ -351,33 +499,30 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
           </label>
         </div>
         <label class="field" id="sameTopicWrap"><span>Thema dieser Runde</span><select id="sameTopic"></select></label>
-        <label class="chk"><input type="checkbox" id="optBalance" checked><span><b>Rückrunden-Logik:</b> Wer bisher öfter Pro war, wird Contra (und umgekehrt). Wer Pro/Contra&nbsp;1 war, wird bevorzugt Nr.&nbsp;2.</span></label>
-        <label class="chk" style="margin-top:.4rem"><input type="checkbox" id="optMix" checked><span><b>Neue Gegenüber:</b> Möglichst niemanden erneut in dieselbe Debatte losen.</span></label>
+        <label class="chk"><input type="checkbox" id="optBalance" checked><span><b>Rückrunden-Logik:</b> Wer bisher öfter Pro war, wird Contra (und umgekehrt). Wer Nr.&nbsp;1 war, wird bevorzugt Nr.&nbsp;2.</span></label>
+        <label class="chk" style="margin-top:.4rem"><input type="checkbox" id="optMix" checked><span><b>Neue Gegenüber:</b> möglichst niemanden erneut in dieselbe Debatte losen.</span></label>
       </div>
-      <div style="display:flex;flex-direction:column;gap:.5rem;min-width:220px">
-        <button class="btn primary big" id="btnGenerate">🎲 Runde auslosen</button>
-        <button class="btn" id="btnPrint">🖨 Zuteilung drucken</button>
+      <div style="display:flex;flex-direction:column;gap:.55rem;min-width:230px">
+        <button class="btn red big" id="btnGenerate">Runde auslosen</button>
+        <button class="btn" id="btnPrint">Zuteilung drucken</button>
         <div class="hint" id="genInfo"></div>
       </div>
     </div>
   </div>
-  <p class="hint no-print">👉 <b>Tauschen:</b> Auf einen Namen klicken, dann auf einen zweiten – die beiden wechseln den Platz (auch zwischen Debatten).</p>
+  <p class="hint no-print"><b>Tauschen:</b> auf einen Namen klicken, dann auf einen zweiten – die beiden wechseln den Platz (auch zwischen Debatten).</p>
   <div id="roundsOut"></div>
 </section>
 
-<!-- 4 DEBATTE -->
+<!-- 4 TIMER (Laptop) -->
 <section class="tab" id="tab-debatte">
-  <div class="row no-print" style="margin-bottom:.8rem">
-    <select id="debSelect" style="max-width:520px"></select>
+  <div class="row no-print" style="margin-bottom:.9rem">
+    <select id="debSelect" style="max-width:560px"></select>
     <span class="spacer"></span>
     <label class="chk" style="align-items:center"><input type="checkbox" id="optSound" checked style="margin:0">Klingelton</label>
-    <button class="btn" id="btnBell" title="Ton testen">🔔 Test</button>
+    <button class="btn sm" id="btnBell">Ton testen</button>
   </div>
   <div id="stage">
-    <div class="st-topic">
-      <div class="lbl">Streitfrage</div>
-      <h2 id="stTopic">Bitte eine Debatte auswählen</h2>
-    </div>
+    <div class="st-topic"><div class="lbl">Streitfrage</div><h2 id="stTopic">Bitte eine Debatte auswählen</h2></div>
     <div class="timeline" id="timeline"></div>
     <div class="tl-labels" id="tlLabels"></div>
     <div class="arena">
@@ -386,7 +531,7 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
         <div class="phase-name" id="phaseName">–</div>
         <div class="phase-sub" id="phaseSub"></div>
         <div class="ring" id="ring">
-          <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg>
+          <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg>
           <div class="time"><div class="t" id="tBig">0:00</div><div class="tsub" id="tSub"></div></div>
         </div>
         <div class="controls">
@@ -394,30 +539,27 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
           <button class="btn primary big" id="cPlay" title="Start/Pause (Leertaste)">▶ Start</button>
           <button class="btn" id="cNext" title="Nächster Abschnitt (→)">⏭</button>
           <button class="btn" id="cReset" title="Abschnitt neu starten (R)">↺</button>
-          <button class="btn" id="cFull" title="Vollbild für den Beamer (F)">⛶</button>
+          <button class="btn red" id="cPres" title="Groß am Smartboard zeigen">▶ Groß zeigen</button>
         </div>
       </div>
       <div class="team con"><h3>Contra</h3><div class="spk" data-k="C1"></div><div class="spk" data-k="C2"></div></div>
     </div>
     <div class="rule-hint" id="ruleHint"></div>
-    <div class="jury-row"><span class="seat">Jury</span><span class="seat">Jury</span><span class="seat">Jury</span><span class="seat">⏱ Zeitwächter/in</span></div>
-    <p class="hint hide-fs" style="text-align:center;margin:.8rem 0 0">Tasten: <span class="kbd">Leertaste</span> Start/Pause · <span class="kbd">→</span> weiter · <span class="kbd">←</span> zurück · <span class="kbd">R</span> neu · <span class="kbd">F</span> Vollbild · in der Freien Aussprache <span class="kbd">1</span>–<span class="kbd">4</span> bzw. Klick: wer spricht gerade</p>
+    <p class="hint" style="text-align:center;margin:.8rem 0 0">Tasten: <span class="kbd">Leertaste</span> Start/Pause · <span class="kbd">→</span> weiter · <span class="kbd">←</span> zurück · <span class="kbd">R</span> neu · in der Freien Aussprache <span class="kbd">1</span>–<span class="kbd">4</span> bzw. Klick: wer spricht gerade</p>
   </div>
 </section>
 
 <!-- 5 JURY -->
 <section class="tab" id="tab-jury">
-  <div class="row no-print" style="margin-bottom:.8rem">
-    <select id="jurySelect" style="max-width:520px"></select>
-  </div>
+  <div class="row no-print" style="margin-bottom:.9rem"><select id="jurySelect" style="max-width:560px"></select></div>
   <div class="card">
     <h3 id="juryTitle">Bewertung</h3>
-    <p class="hint">Je Kriterium 0–5 Punkte (bei mehreren Jurorinnen/Juroren z.&nbsp;B. den Mittelwert eintragen; halbe Punkte möglich). Max. 20 Punkte pro Person.</p>
+    <p class="hint">Je Kriterium 0–5 Punkte (bei mehreren Jurorinnen/Juroren z.&nbsp;B. den Mittelwert; halbe Punkte möglich). Max. 20 Punkte.</p>
     <div style="overflow:auto"><table class="score-table" id="scoreTable"></table></div>
   </div>
   <div class="card">
-    <div class="row"><h3 style="margin:0">Gesamtwertung über alle Runden</h3><span class="spacer"></span><button class="btn no-print" id="btnPrintRank">🖨 Drucken</button></div>
-    <p class="hint">Summe und Durchschnitt aller bewerteten Debatten – hilfreich für die Auswahl der Finalistinnen und Finalisten.</p>
+    <div class="row"><h3 style="margin:0">Gesamtwertung</h3><span class="spacer"></span><button class="btn sm no-print" id="btnPrintRank">Drucken</button><button class="btn sm red no-print" id="btnPresRank">▶ Siegerehrung zeigen</button></div>
+    <p class="hint">Durchschnitt aller bewerteten Debatten – für die Auswahl der Finalistinnen und Finalisten.</p>
     <div style="overflow:auto"><table id="rankTable"></table></div>
   </div>
 </section>
@@ -426,39 +568,36 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 <section class="tab" id="tab-ablauf">
   <div class="card">
     <h2>So läuft eine Debatte ab</h2>
-    <p class="muted">Vier Debattierende – zwei auf der Pro-Seite, zwei auf der Contra-Seite – beantworten eine Streitfrage. Insgesamt dauert eine Debatte 24 Minuten.</p>
+    <p class="muted">Vier Debattierende – zwei Pro, zwei Contra – beantworten eine Streitfrage. Gesamtdauer: 24 Minuten.</p>
     <div class="phase-cards">
       <div class="pcard">
-        <div class="pill brand">Teil 1</div>
-        <h3 style="margin-top:.5rem">Eröffnungsrunde</h3>
+        <span class="pill">Teil 1</span><h3 style="margin-top:.5rem">Eröffnungsrunde</h3>
         <div class="dur" id="dOpen">4 × 2 Min.</div>
         <div class="order"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
-        <p>Jede Person beantwortet die Streitfrage aus ihrer Sicht – <b>ohne Unterbrechung</b>. Pro beginnt (wer die Änderung will).</p>
+        <p>Jede Person beantwortet die Streitfrage aus ihrer Sicht – <b>ohne Unterbrechung</b>. Pro beginnt.</p>
         <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
-          <li><b>P1</b> führt ins Thema ein und stellt den konkreten Vorschlag vor.</li>
+          <li><b>P1</b> führt ein und stellt den konkreten Vorschlag vor.</li>
           <li><b>C1</b> prüft den Vorschlag kritisch.</li>
-          <li><b>P2</b> und <b>C2</b> ergänzen, antworten und bringen grundsätzliche Argumente ein.</li>
+          <li><b>P2</b>, <b>C2</b> ergänzen und bringen grundsätzliche Argumente ein.</li>
         </ul>
       </div>
-      <div class="pcard">
-        <div class="pill brand">Teil 2</div>
-        <h3 style="margin-top:.5rem">Freie Aussprache</h3>
+      <div class="pcard mid">
+        <span class="pill" style="background:#fff">Teil 2</span><h3 style="margin-top:.5rem">Freie Aussprache</h3>
         <div class="dur" id="dFree">12 Min.</div>
-        <p>Alle sprechen in <b>freiem Wechsel</b> ohne feste Reihenfolge und ohne Moderation. Argumente werden abgeglichen, geprüft und vertieft.</p>
+        <p>Alle sprechen in <b>freiem Wechsel</b> – ohne feste Reihenfolge und ohne Moderation.</p>
         <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
-          <li>Jeder Beitrag sollte nur <b>einen</b> neuen Punkt enthalten.</li>
-          <li>An die Gegenseite anknüpfen: nachfragen, Einwände formulieren, auf Fragen antworten.</li>
-          <li>Alle sollen ungefähr gleich viel zu Wort kommen – das Werkzeug zeigt optional die Redeanteile.</li>
+          <li>Jeder Beitrag enthält nur <b>einen</b> neuen Punkt.</li>
+          <li>An die Gegenseite anknüpfen: nachfragen, Einwände formulieren, antworten.</li>
+          <li>Alle sollen ungefähr gleich viel zu Wort kommen.</li>
         </ul>
       </div>
       <div class="pcard">
-        <div class="pill brand">Teil 3</div>
-        <h3 style="margin-top:.5rem">Schlussrunde</h3>
+        <span class="pill">Teil 3</span><h3 style="margin-top:.5rem">Schlussrunde</h3>
         <div class="dur" id="dClose">4 × 1 Min.</div>
         <div class="order"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
         <p>Jede Person beantwortet die Streitfrage ein zweites Mal – im Licht der Debatte.</p>
         <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
-          <li><b>Keine neuen Argumente</b> – nur bereits Genanntes bündeln und gewichten.</li>
+          <li><b>Keine neuen Argumente.</b></li>
           <li>Fazit mit dem entscheidenden Grund. Die Position darf sich ändern.</li>
         </ul>
       </div>
@@ -467,25 +606,23 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 
   <div class="grid2">
     <div class="card">
-      <h3>Zeitwächter/in &amp; Klingelzeichen</h3>
+      <h3>Zeitwächter/in</h3>
       <ul style="padding-left:1.1rem">
-        <li><b>1× Klingeln</b> – 15 Sekunden vor Ablauf der Redezeit.</li>
-        <li><b>2× Klingeln</b> – Redezeit ist abgelaufen.</li>
-        <li><b>Dauerklingeln</b> – wer danach weiterspricht, wird unterbrochen.</li>
+        <li><b>1× Klingeln</b> – 15 Sekunden vor Ablauf.</li>
+        <li><b>2× Klingeln</b> – Redezeit abgelaufen.</li>
+        <li><b>Dauerklingeln</b> – wer weiterspricht, wird unterbrochen.</li>
       </ul>
-      <p class="hint">Der Timer im Reiter „Debatte“ gibt diese Signale automatisch. Überzogene Zeit wird rot hochgezählt. Mit dem Knopf „Dauerklingeln“ kann man zusätzlich unterbrechen.</p>
+      <p class="hint">Der Timer gibt die Signale automatisch. Überzogene Zeit wird rot hochgezählt.</p>
     </div>
     <div class="card">
       <h3>Sitzordnung</h3>
-      <svg class="seating" viewBox="0 0 520 250" role="img" aria-label="Sitzordnung: Pro links, Contra rechts, Jury gegenüber">
-        <rect x="30" y="20" width="160" height="56" rx="10" fill="#e5f0fa" stroke="#1b65a6"/><text x="110" y="54" text-anchor="middle" font-weight="800" fill="#1b65a6" font-size="16">P1 · P2</text>
-        <rect x="330" y="20" width="160" height="56" rx="10" fill="#fdeee2" stroke="#c25208"/><text x="410" y="54" text-anchor="middle" font-weight="800" fill="#c25208" font-size="16">C1 · C2</text>
-        <text x="110" y="98" text-anchor="middle" fill="#5d6475" font-size="12">Pro</text><text x="410" y="98" text-anchor="middle" fill="#5d6475" font-size="12">Contra</text>
-        <path d="M200 48 L320 48" stroke="#c9c6bf" stroke-dasharray="5 5"/>
-        <rect x="140" y="170" width="240" height="48" rx="10" fill="#fde8eb" stroke="#c4122f"/><text x="260" y="200" text-anchor="middle" font-weight="800" fill="#8f0c22" font-size="15">Jury (3) · Zeitwächter/in</text>
-        <text x="260" y="140" text-anchor="middle" fill="#5d6475" font-size="12">Publikum / Klasse</text>
+      <svg class="seating" viewBox="0 0 520 240" role="img" aria-label="Sitzordnung: Pro links, Contra rechts, Jury gegenüber">
+        <rect x="30" y="20" width="160" height="56" fill="#1d7be3"/><text x="110" y="54" text-anchor="middle" font-weight="900" fill="#fff" font-size="17">P1 · P2</text>
+        <rect x="330" y="20" width="160" height="56" fill="#e6012c"/><text x="410" y="54" text-anchor="middle" font-weight="900" fill="#fff" font-size="17">C1 · C2</text>
+        <path d="M200 48 L320 48" stroke="#0b0b0b" stroke-width="2" stroke-dasharray="6 6"/>
+        <rect x="140" y="165" width="240" height="48" fill="#5afbc2" stroke="#0b0b0b" stroke-width="2"/><text x="260" y="195" text-anchor="middle" font-weight="900" fill="#0b0b0b" font-size="15">JURY (3) · ZEITWÄCHTER/IN</text>
+        <text x="260" y="128" text-anchor="middle" fill="#5f6368" font-size="13" font-weight="700">PUBLIKUM</text>
       </svg>
-      <p class="hint">Pro und Contra sitzen sich gegenüber, die Jury hat beide Seiten gut im Blick.</p>
     </div>
   </div>
 
@@ -501,30 +638,43 @@ footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:
 
   <div class="card">
     <h3>Einstellungen</h3>
+    <div class="grid2" style="gap:.8rem">
+      <label class="field"><span>Titel der Präsentation</span><input type="text" id="setTitle"></label>
+      <label class="field"><span>Untertitel (z. B. Schule, Datum)</span><input type="text" id="setSub"></label>
+    </div>
     <div class="grid3">
-      <label class="field"><span>Eröffnungsrede (Sekunden)</span><input type="number" id="setOpen" min="10" step="10"></label>
-      <label class="field"><span>Freie Aussprache (Sekunden)</span><input type="number" id="setFree" min="30" step="30"></label>
-      <label class="field"><span>Schlussrede (Sekunden)</span><input type="number" id="setClose" min="10" step="10"></label>
-      <label class="field"><span>Vorwarnung vor Ablauf (Sekunden)</span><input type="number" id="setWarn" min="0" step="5"></label>
-      <label class="field"><span>Vorbereitungszeit vor der Debatte (Sek., 0 = aus)</span><input type="number" id="setPrep" min="0" step="60"></label>
-      <div class="field"><span>Standard</span><button class="btn" id="btnStdTimes">Wettbewerbszeiten (2 / 12 / 1 Min.)</button></div>
+      <label class="field"><span>Eröffnungsrede (Sek.)</span><input type="number" id="setOpen" min="10" step="10"></label>
+      <label class="field"><span>Freie Aussprache (Sek.)</span><input type="number" id="setFree" min="30" step="30"></label>
+      <label class="field"><span>Schlussrede (Sek.)</span><input type="number" id="setClose" min="10" step="10"></label>
+      <label class="field"><span>Vorwarnung (Sek.)</span><input type="number" id="setWarn" min="0" step="5"></label>
+      <label class="field"><span>Vorbereitungszeit (Sek., 0 = aus)</span><input type="number" id="setPrep" min="0" step="60"></label>
+      <div class="field"><span>Standard</span><button class="btn" id="btnStdTimes">Wettbewerbszeiten 2 / 12 / 1</button></div>
     </div>
-    <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
-    <label class="chk"><input type="checkbox" id="optPersist"><span><b>Auf diesem Gerät merken</b> (localStorage des Browsers). Ausgeschaltet gehen alle Daten beim Schließen des Tabs verloren. Daten werden in keinem Fall übertragen.</span></label>
-    <div class="row" style="margin-top:.8rem">
-      <button class="btn" id="btnExport">⬇ Sicherung als Datei</button>
-      <label class="btn" style="cursor:pointer">⬆ Sicherung laden<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+    <hr style="border:0;border-top:2px solid var(--black);margin:1rem 0">
+    <label class="chk"><input type="checkbox" id="optPersist"><span><b>Eingaben in diesem Browser merken</b> (bleiben nach dem Neuladen erhalten).</span></label>
+    <div class="row" style="margin-top:.9rem">
+      <button class="btn" id="btnExport">Sicherung speichern</button>
+      <label class="btn" style="cursor:pointer">Sicherung laden<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
       <span class="spacer"></span>
-      <button class="btn danger" id="btnWipe">🗑 Alle Daten löschen</button>
+      <button class="btn ghost" id="btnWipe" style="color:var(--red)">Alle Daten löschen</button>
     </div>
-    <p class="hint" style="margin-top:.6rem">Die Sicherungsdatei enthält Namen – bitte nur auf dienstlichen Geräten bzw. gemäß den Datenschutzvorgaben eurer Schule speichern.</p>
   </div>
 </section>
 </main>
 
-<footer>
-  JD-Planer · inoffizielles Hilfsmittel für Schulwettbewerbe nach dem Format von „Jugend debattiert“ · läuft komplett offline im Browser, keine Datenübertragung.
-</footer>
+<!-- PRÄSENTATION -->
+<div id="pres" hidden>
+  <div class="deck" id="deck"></div>
+  <div class="pres-ctl" id="presCtl">
+    <button id="pPrev" title="Zurück (←)">←</button>
+    <select id="pJump" title="Springen zu …"></select>
+    <button id="pPlay" title="Start/Pause (Leertaste)" hidden>▶</button>
+    <button id="pNext" title="Weiter (→)">→</button>
+    <button id="pFull" title="Vollbild (F)">⛶</button>
+    <button id="pClose" title="Beenden (Esc)">✕</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -536,10 +686,11 @@ const KEY = "jd-planer-v1";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const fmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? "+" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmt = s => { const neg = s < 0; s = Math.abs(neg ? Math.floor(s) : Math.ceil(s - 1e-9)); return (neg ? "+" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const SLOTS = ["P1", "C1", "P2", "C2"];
 const SLOT_LABEL = { P1: "Pro 1", P2: "Pro 2", C1: "Contra 1", C2: "Contra 2" };
 const CRIT = [["s", "Sachkenntnis"], ["a", "Ausdrucksvermögen"], ["g", "Gesprächsfähigkeit"], ["u", "Überzeugungskraft"]];
+const RING_C = 326.73;
 
 const DEFAULT_TOPICS = [
   "Soll an unserer Schule ein Handyverbot während der gesamten Schulzeit gelten?",
@@ -553,54 +704,44 @@ const DEFAULT_TOPICS = [
   "Soll Informatik ab Klasse 5 Pflichtfach werden?",
   "Sollen soziale Netzwerke erst ab 16 Jahren erlaubt sein?"
 ];
-const DEFAULT_SETTINGS = { open: 120, free: 720, close: 60, warn: 15, prep: 0, sound: true, persist: true };
+const DEFAULT_SETTINGS = { open: 120, free: 720, close: 60, warn: 15, prep: 0, sound: true, persist: true, title: "Schulwettbewerb", subtitle: "Jugend debattiert " + new Date().getFullYear() };
 
-function freshState() {
-  return { names: [], topics: [...DEFAULT_TOPICS], rounds: [], settings: { ...DEFAULT_SETTINGS }, current: null };
-}
+function freshState() { return { names: [], topics: [...DEFAULT_TOPICS], rounds: [], settings: { ...DEFAULT_SETTINGS }, current: null }; }
 function load() {
   try { const raw = localStorage.getItem(KEY); if (!raw) return null; const s = JSON.parse(raw); s.settings = { ...DEFAULT_SETTINGS, ...s.settings }; return s; }
   catch (e) { return null; }
 }
 let state = load() || freshState();
 function save() {
-  try {
-    if (state.settings.persist) localStorage.setItem(KEY, JSON.stringify(state));
-    else localStorage.removeItem(KEY);
-  } catch (e) { /* z. B. privater Modus */ }
+  try { if (state.settings.persist) localStorage.setItem(KEY, JSON.stringify(state)); else localStorage.removeItem(KEY); } catch (e) { }
 }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); }
 
 /* ============ Tabs ============ */
 function showTab(name) {
-  $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  $$("nav.tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
   if (name === "runden") renderRounds();
   if (name === "debatte") { renderDebSelect(); renderStage(); }
   if (name === "jury") renderJury();
   if (name === "start") renderHistory();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
 }
-$$("nav.tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$$("nav.tabs button[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) showTab(g.dataset.goto); });
 
 /* ============ 1 Teilnehmende ============ */
-function parseNames(txt) {
-  return txt.split(/[\n,;]+/).map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
-}
+function parseNames(txt) { return txt.split(/[\n,;]+/).map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean); }
 function renderNames() {
   const raw = parseNames($("#namesInput").value);
-  const seen = new Set(), dups = new Set();
-  raw.forEach(n => { const k = n.toLowerCase(); if (seen.has(k)) dups.add(k); seen.add(k); });
-  const uniq = []; const s2 = new Set();
-  raw.forEach(n => { const k = n.toLowerCase(); if (!s2.has(k)) { s2.add(k); uniq.push(n); } });
+  const seen = new Set(), dups = new Set(), uniq = [];
+  raw.forEach(n => { const k = n.toLowerCase(); if (seen.has(k)) dups.add(k); else uniq.push(n); seen.add(k); });
   state.names = uniq;
   $("#nameChips").innerHTML = raw.map(n => `<span class="${dups.has(n.toLowerCase()) ? "dup" : ""}">${esc(n)}</span>`).join("");
-  $("#dupWarn").textContent = dups.size ? "Doppelte Namen werden nur einmal berücksichtigt – bitte z. B. mit Initial unterscheiden („Lena M.“)." : "";
+  $("#dupWarn").textContent = dups.size ? "Doppelte Namen werden nur einmal berücksichtigt – bitte unterscheiden („Lena M.“)." : "";
   const n = uniq.length, d = Math.floor(n / 4);
   $("#stN").textContent = n; $("#stD").textContent = d; $("#stR").textContent = n - 4 * d;
-  save();
-  renderHistory();
+  save(); renderHistory();
 }
 $("#namesInput").addEventListener("input", renderNames);
 $("#btnDemo").onclick = () => {
@@ -619,24 +760,22 @@ function stats() {
       const mem = SLOTS.map(k => d[k]).filter(Boolean);
       SLOTS.forEach(k => {
         const n = d[k]; if (!n) return; const s = get(n);
-        s.deb++;
-        if (k[0] === "P") s.pro++; else s.con++;
-        if (k[1] === "1") s.first++;
+        s.deb++; if (k[0] === "P") s.pro++; else s.con++; if (k[1] === "1") s.first++;
         mem.forEach(m => m !== n && s.met.add(m));
         const sc = d.scores && d.scores[k];
-        if (sc && CRIT.some(([c]) => sc[c] !== "" && sc[c] != null)) { s.pts += total(sc); s.scored++; }
+        if (hasScore(sc)) { s.pts += total(sc); s.scored++; }
       });
     });
     (r.spare || []).forEach(n => get(n).spare++);
   });
   return st;
 }
+const hasScore = sc => sc && CRIT.some(([c]) => sc[c] !== "" && sc[c] != null);
 function renderHistory() {
-  const st = stats();
-  const names = state.names;
+  const st = stats(), names = state.names;
   if (!state.rounds.length || !names.length) { $("#historyCard").style.display = "none"; return; }
   $("#historyCard").style.display = "";
-  $("#historyTable").innerHTML = `<thead><tr><th>Name</th><th class="n">Pro</th><th class="n">Contra</th><th class="n">ohne Debatte</th>${state.rounds.map(r => `<th class="n">${esc(r.name)}</th>`).join("")}</tr></thead><tbody>` +
+  $("#historyTable").innerHTML = `<thead><tr><th>Name</th><th class="n">Pro</th><th class="n">Contra</th><th class="n">frei</th>${state.rounds.map(r => `<th class="n">${esc(r.name)}</th>`).join("")}</tr></thead><tbody>` +
     names.map(n => {
       const s = st[n];
       const cells = state.rounds.map(r => {
@@ -657,7 +796,7 @@ function renderTopics() {
 }
 $("#topicList").onclick = e => {
   const d = e.target.dataset;
-  if (d.del != null) { state.topics.splice(+d.del, 1); }
+  if (d.del != null) state.topics.splice(+d.del, 1);
   else if (d.up != null && +d.up > 0) { const i = +d.up; [state.topics[i - 1], state.topics[i]] = [state.topics[i], state.topics[i - 1]]; }
   else return;
   save(); renderTopics();
@@ -673,40 +812,28 @@ $("#topicInput").addEventListener("keydown", e => { if (e.key === "Enter") addTo
 $("#btnTopicDefaults").onclick = () => { DEFAULT_TOPICS.forEach(t => { if (!state.topics.includes(t)) state.topics.push(t); }); save(); renderTopics(); };
 $("#btnDraw").onclick = () => {
   if (!state.topics.length) return toast("Bitte zuerst Themen eintragen.");
-  const out = $("#drawOut"); let k = 0; const steps = 14;
-  const iv = setInterval(() => {
-    out.textContent = state.topics[Math.floor(Math.random() * state.topics.length)];
-    if (++k >= steps) clearInterval(iv);
-  }, 70);
+  const out = $("#drawOut"); let k = 0;
+  const iv = setInterval(() => { out.textContent = state.topics[Math.floor(Math.random() * state.topics.length)]; if (++k >= 16) clearInterval(iv); }, 70);
 };
 function renderTopicSelect() {
-  const sel = $("#sameTopic"); const cur = sel.value;
+  const sel = $("#sameTopic"), cur = sel.value;
   sel.innerHTML = state.topics.map(t => `<option>${esc(t)}</option>`).join("") || `<option value="">(keine Themen)</option>`;
   if (state.topics.includes(cur)) sel.value = cur;
 }
 
 /* ============ 3 Runden & Auslosung ============ */
 $("#topicMode").onchange = () => { $("#sameTopicWrap").style.display = $("#topicMode").value === "same" ? "" : "none"; };
-function defaultRoundName() {
-  const n = state.rounds.length + 1;
-  return n === 1 ? "Runde 1 (Hinrunde)" : n === 2 ? "Runde 2 (Rückrunde)" : "Runde " + n;
-}
+function defaultRoundName() { const n = state.rounds.length + 1; return n === 1 ? "Hinrunde" : n === 2 ? "Rückrunde" : "Runde " + n; }
 function generateRound() {
-  const names = [...state.names];
-  const g = Math.floor(names.length / 4);
+  const names = [...state.names], g = Math.floor(names.length / 4);
   if (g < 1) return toast("Mindestens 4 Namen nötig.");
-  const st = stats();
-  const balance = $("#optBalance").checked, mix = $("#optMix").checked;
-  const rem = names.length - 4 * g;
+  const st = stats(), balance = $("#optBalance").checked, mix = $("#optMix").checked, rem = names.length - 4 * g;
   let best = null;
-  const tries = mix ? 600 : 1;
-  for (let a = 0; a < tries; a++) {
-    // Pausen fair verteilen: wer am seltensten frei hatte, ist zuerst dran
+  for (let a = 0; a < (mix ? 600 : 1); a++) {
     const bySpare = shuffle(names).sort((x, y) => st[x].spare - st[y].spare);
     const spare = bySpare.slice(0, rem), rest = bySpare.slice(rem);
     let pro, con;
     if (balance) {
-      // höchste Pro-Bilanz zuerst -> Contra
       const sorted = shuffle(rest).sort((x, y) => (st[y].pro - st[y].con) - (st[x].pro - st[x].con));
       con = shuffle(sorted.slice(0, 2 * g)); pro = shuffle(sorted.slice(2 * g));
     } else { const r = shuffle(rest); pro = r.slice(0, 2 * g); con = r.slice(2 * g); }
@@ -716,34 +843,30 @@ function generateRound() {
       if (balance) { if (st[p1].first > st[p2].first) [p1, p2] = [p2, p1]; if (st[c1].first > st[c2].first) [c1, c2] = [c2, c1]; }
       const mem = [p1, p2, c1, c2];
       for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) if (st[mem[x]].met.has(mem[y])) cost++;
-      debates.push({ id: uid(), P1: p1, P2: p2, C1: c1, C2: c2, topic: "", scores: {} });
+      debates.push({ id: uid(), P1: p1, P2: p2, C1: c1, C2: c2, topic: "", room: "", scores: {} });
     }
     if (!best || cost < best.cost) best = { cost, debates, spare };
     if (cost === 0) break;
   }
-  // Themen
   const mode = $("#topicMode").value;
   if (mode === "same") best.debates.forEach(d => d.topic = $("#sameTopic").value || "");
-  if (mode === "random" && state.topics.length) {
-    let pool = []; best.debates.forEach(d => { if (!pool.length) pool = shuffle(state.topics); d.topic = pool.pop(); });
-  }
+  if (mode === "random" && state.topics.length) { let pool = []; best.debates.forEach(d => { if (!pool.length) pool = shuffle(state.topics); d.topic = pool.pop(); }); }
   const round = { id: uid(), name: $("#roundName").value.trim() || defaultRoundName(), debates: best.debates, spare: best.spare, created: Date.now() };
-  state.rounds.push(round);
-  save();
+  state.rounds.push(round); save();
   $("#roundName").value = defaultRoundName();
-  $("#genInfo").textContent = best.cost ? `Hinweis: ${best.cost} Wiederbegegnung(en) ließen sich nicht vermeiden.` : (state.rounds.length > 1 ? "Alle Gegenüber sind neu ✓" : "");
+  $("#genInfo").textContent = best.cost ? `${best.cost} Wiederbegegnung(en) ließen sich nicht vermeiden.` : (state.rounds.length > 1 ? "Alle Gegenüber sind neu ✓" : "");
   renderRounds(round.id);
   toast(`${round.name}: ${g} Debatte(n) ausgelost`);
 }
 $("#btnGenerate").onclick = generateRound;
 
-let swapSel = null; // {r, d, k}
-function slotVal(r, d, k) { return d === -1 ? r.spare[+k] : r.debates[d][k]; }
-function setSlot(r, d, k, v) { if (d === -1) r.spare[+k] = v; else r.debates[d][k] = v; }
+let swapSel = null;
+const slotVal = (r, d, k) => d === -1 ? r.spare[+k] : r.debates[d][k];
+const setSlot = (r, d, k, v) => { if (d === -1) r.spare[+k] = v; else r.debates[d][k] = v; };
 
 function renderRounds(openId) {
   const out = $("#roundsOut");
-  if (!state.rounds.length) { out.innerHTML = `<div class="card hint">Noch keine Runde ausgelost. Namen eintragen und oben auf „Runde auslosen“ klicken.</div>`; return; }
+  if (!state.rounds.length) { out.innerHTML = `<div class="card soft hint">Noch keine Runde ausgelost. Namen eintragen und oben auf „Runde auslosen“ klicken.</div>`; return; }
   const openSet = new Set($$("details.round[open]").map(d => d.dataset.id));
   if (openId) openSet.add(openId);
   if (!openSet.size) openSet.add(state.rounds[state.rounds.length - 1].id);
@@ -753,74 +876,77 @@ function renderRounds(openId) {
       return `<option value="">– Thema wählen –</option>` + list.map(x => `<option ${x === t ? "selected" : ""}>${esc(x)}</option>`).join("");
     };
     const slot = (di, k) => {
-      const v = slotVal(r, di, k); const sel = swapSel && swapSel.r === ri && swapSel.d === di && swapSel.k === k;
-      return `<div class="slot ${sel ? "sel" : ""}" data-r="${ri}" data-d="${di}" data-k="${k}"><span class="tag">${k}</span>${v ? esc(v) : '<span class="empty">frei</span>'}</div>`;
+      const v = slotVal(r, di, k), sel = swapSel && swapSel.r === ri && swapSel.d === di && swapSel.k === k;
+      return `<div class="slot ${sel ? "sel" : ""}" data-r="${ri}" data-d="${di}" data-k="${k}">${di >= 0 ? `<span class="tag">${k}</span>` : ""}${v ? esc(v) : '<span class="empty">frei</span>'}</div>`;
     };
     return `<details class="round" data-id="${r.id}" ${openSet.has(r.id) ? "open" : ""}>
-      <summary><span class="chev">▶</span>${esc(r.name)} <span class="pill">${r.debates.length} Debatte(n)</span><span class="spacer"></span>
-        <button class="btn ghost danger no-print" data-delround="${ri}" style="padding:.25rem .6rem;font-size:.8rem">Runde löschen</button></summary>
+      <summary><span class="chev">▶</span><span class="t">${esc(r.name)}</span><span class="pill mint">${r.debates.length} Debatte(n)</span><span class="spacer"></span>
+        <button class="btn sm red no-print" data-presround="${ri}">▶ Präsentieren</button>
+        <button class="btn sm no-print" data-delround="${ri}">Löschen</button></summary>
       <div class="round-body">
         <div class="debates">${r.debates.map((d, di) => `
           <div class="deb">
-            <div class="deb-h"><b>Debatte ${di + 1}</b><select data-topic="${ri}:${di}" title="Thema">${topicOpts(d.topic)}</select></div>
+            <div class="deb-h"><b>Debatte ${di + 1}</b><select data-topic="${ri}:${di}" title="Thema">${topicOpts(d.topic)}</select><input type="text" data-room="${ri}:${di}" placeholder="Raum" value="${esc(d.room || "")}"></div>
             <div class="sides">
               <div class="side pro"><h4>Pro</h4>${slot(di, "P1")}${slot(di, "P2")}</div>
               <div class="side con"><h4>Contra</h4>${slot(di, "C1")}${slot(di, "C2")}</div>
             </div>
             <div class="deb-f">
-              <button class="btn primary" data-start="${ri}:${di}">▶ Debatte starten</button>
-              <button class="btn" data-jury="${ri}:${di}">Jury</button>
-              <button class="btn ghost" data-flip="${ri}:${di}" title="Pro- und Contra-Seite tauschen">⇄ Seiten</button>
+              <button class="btn sm red" data-show="${ri}:${di}">▶ Zeigen</button>
+              <button class="btn sm primary" data-start="${ri}:${di}">Timer</button>
+              <button class="btn sm" data-jury="${ri}:${di}">Jury</button>
+              <button class="btn sm ghost" data-flip="${ri}:${di}" title="Pro- und Contra-Seite tauschen">⇄ Seiten</button>
             </div>
           </div>`).join("")}
         </div>
-        ${r.spare.length ? `<div class="spare"><b>Ohne Debatte in dieser Runde</b> <span class="hint">– z. B. Zeitwächter/in oder Jury</span><div class="slots">${r.spare.map((_, i) => slot(-1, String(i))).join("")}</div></div>` : ""}
+        ${r.spare.length ? `<div class="spare"><b>Ohne Debatte</b> <span class="hint">– z. B. Zeitwächter/in oder Jury</span><div class="slots">${r.spare.map((_, i) => slot(-1, String(i))).join("")}</div></div>` : ""}
       </div></details>`;
   }).join("");
-  $$("#tab-runden .slot .tag").forEach(t => { const s = t.parentElement; if (s.dataset.d === "-1") t.remove(); });
 }
 $("#roundsOut").addEventListener("click", e => {
   const b = e.target.closest("button");
+  const rd = k => b.dataset[k].split(":").map(Number);
   if (b && b.dataset.delround != null) {
     e.preventDefault();
     const r = state.rounds[+b.dataset.delround];
     if (confirm(`„${r.name}“ mit allen Zuteilungen und Bewertungen löschen?`)) { state.rounds.splice(+b.dataset.delround, 1); swapSel = null; save(); renderRounds(); $("#roundName").value = defaultRoundName(); }
     return;
   }
-  if (b && b.dataset.start) { const [ri, di] = b.dataset.start.split(":").map(Number); loadDebate(state.rounds[ri].debates[di].id); showTab("debatte"); return; }
-  if (b && b.dataset.jury) { const [ri, di] = b.dataset.jury.split(":").map(Number); state.current = state.rounds[ri].debates[di].id; save(); showTab("jury"); return; }
-  if (b && b.dataset.flip) { const [ri, di] = b.dataset.flip.split(":").map(Number); const d = state.rounds[ri].debates[di]; [d.P1, d.C1, d.P2, d.C2] = [d.C1, d.P1, d.C2, d.P2]; d.scores = swapScores(d.scores); save(); renderRounds(); return; }
+  if (b && b.dataset.presround != null) { e.preventDefault(); openPres(s => s.type === "round" && s.ri === +b.dataset.presround); return; }
+  if (b && b.dataset.show) { const [ri, di] = rd("show"); openPres(s => s.type === "debate" && s.ri === ri && s.di === di); return; }
+  if (b && b.dataset.start) { const [ri, di] = rd("start"); loadDebate(state.rounds[ri].debates[di].id); showTab("debatte"); return; }
+  if (b && b.dataset.jury) { const [ri, di] = rd("jury"); state.current = state.rounds[ri].debates[di].id; save(); showTab("jury"); return; }
+  if (b && b.dataset.flip) { const [ri, di] = rd("flip"); const d = state.rounds[ri].debates[di]; [d.P1, d.C1, d.P2, d.C2] = [d.C1, d.P1, d.C2, d.P2]; d.scores = swapScores(d.scores); save(); renderRounds(); return; }
   const s = e.target.closest(".slot"); if (!s) return;
   const cur = { r: +s.dataset.r, d: +s.dataset.d, k: s.dataset.k };
-  if (!swapSel) { swapSel = cur; }
+  if (!swapSel) swapSel = cur;
   else if (swapSel.r !== cur.r) { swapSel = cur; toast("Tauschen geht nur innerhalb einer Runde."); }
-  else if (swapSel.d === cur.d && swapSel.k === cur.k) { swapSel = null; }
+  else if (swapSel.d === cur.d && swapSel.k === cur.k) swapSel = null;
   else {
-    const r = state.rounds[cur.r];
-    const a = slotVal(r, swapSel.d, swapSel.k), b2 = slotVal(r, cur.d, cur.k);
+    const r = state.rounds[cur.r], a = slotVal(r, swapSel.d, swapSel.k), b2 = slotVal(r, cur.d, cur.k);
     setSlot(r, swapSel.d, swapSel.k, b2); setSlot(r, cur.d, cur.k, a);
     [swapSel, cur].forEach(x => { if (x.d >= 0) r.debates[x.d].scores = {}; });
     swapSel = null; save(); toast("Getauscht ✓");
   }
   renderRounds();
 });
-function swapScores(sc) { const o = {}; if (!sc) return o; const m = { P1: "C1", C1: "P1", P2: "C2", C2: "P2" }; Object.keys(sc).forEach(k => o[m[k]] = sc[k]); return o; }
+function swapScores(sc) { const o = {}, m = { P1: "C1", C1: "P1", P2: "C2", C2: "P2" }; Object.keys(sc || {}).forEach(k => o[m[k]] = sc[k]); return o; }
 $("#roundsOut").addEventListener("change", e => {
   const t = e.target.dataset.topic; if (!t) return;
   const [ri, di] = t.split(":").map(Number); state.rounds[ri].debates[di].topic = e.target.value; save();
 });
+$("#roundsOut").addEventListener("input", e => {
+  const t = e.target.dataset.room; if (!t) return;
+  const [ri, di] = t.split(":").map(Number); state.rounds[ri].debates[di].room = e.target.value; save();
+});
 $("#btnPrint").onclick = () => { $$("details.round").forEach(d => d.open = true); printSection("runden"); };
-function printSection(name) {
-  const s = $("#tab-" + name); s.classList.add("print-me");
-  window.print();
-  setTimeout(() => s.classList.remove("print-me"), 500);
-}
+function printSection(name) { const s = $("#tab-" + name); s.classList.add("print-me"); window.print(); setTimeout(() => s.classList.remove("print-me"), 500); }
 
 function allDebates() { const out = []; state.rounds.forEach((r, ri) => r.debates.forEach((d, di) => out.push({ r, ri, d, di }))); return out; }
-function findDeb(id) { return allDebates().find(x => x.d.id === id); }
-function debLabel(x) { return `${x.r.name} – Debatte ${x.di + 1}: ${SLOTS.map(k => x.d[k] || "?").join(", ")}`; }
+const findDeb = id => allDebates().find(x => x.d.id === id);
+const debLabel = x => `${x.r.name} – Debatte ${x.di + 1}: ${SLOTS.map(k => x.d[k] || "?").join(", ")}`;
 
-/* ============ 4 Debatte / Timer ============ */
+/* ============ 4 Timer ============ */
 const T = { id: null, segs: [], i: 0, elapsed: 0, running: false, last: 0, warned: false, ended: false, talk: {}, talker: null, longBell: null };
 function buildSegs() {
   const s = state.settings, segs = [];
@@ -838,89 +964,89 @@ function loadDebate(id) {
 function renderDebSelect() {
   const sel = $("#debSelect"), list = allDebates();
   sel.innerHTML = list.length ? `<option value="">– Debatte auswählen –</option>` + list.map(x => `<option value="${x.d.id}">${esc(debLabel(x))}</option>`).join("")
-    : `<option value="">Erst im Reiter „Runden & Lose“ eine Runde auslosen</option>`;
+    : `<option value="">Erst unter „Runden“ eine Runde auslosen</option>`;
   if (!T.id && state.current && findDeb(state.current)) loadDebate(state.current);
   if (T.id && !findDeb(T.id)) T.id = null;
   sel.value = T.id || "";
 }
 $("#debSelect").onchange = e => { if (e.target.value) loadDebate(e.target.value); else T.id = null; renderStage(); };
 
+const RULES = {
+  open: { P1: "Pro 1 führt in das Thema ein und stellt den konkreten Vorschlag vor.", C1: "Contra 1 prüft den Vorschlag kritisch.", P2: "Pro 2 ergänzt, antwortet und begründet weiter.", C2: "Contra 2 weist auf offene Punkte hin und bringt grundsätzliche Einwände." },
+  "Freie Aussprache": "Freier Wechsel · ein Punkt pro Beitrag · an die Gegenseite anknüpfen",
+  "Schlussrunde": "Keine neuen Argumente · bündeln, gewichten, Fazit ziehen",
+  "Vorbereitung": "Pro- und Contra-Teams stimmen sich ab"
+};
+const ruleFor = seg => seg.phase === "Eröffnungsrunde" ? RULES.open[seg.k] + " Keine Unterbrechungen." : (RULES[seg.phase] || "");
+const talkSum = () => SLOTS.reduce((a, s) => a + (T.talk[s] || 0), 0);
+const talkTxt = k => { const sum = talkSum(); return sum > 0 ? `${fmt(T.talk[k] || 0)} · ${Math.round((T.talk[k] || 0) / sum * 100)} %` : ""; };
+
 function renderStage() {
-  const x = T.id && findDeb(T.id);
-  const d = x ? x.d : null;
+  const x = T.id && findDeb(T.id), d = x ? x.d : null;
   $("#stTopic").textContent = d ? (d.topic || "(Thema noch nicht festgelegt)") : "Bitte eine Debatte auswählen";
   if (!T.segs.length) T.segs = buildSegs();
   const seg = T.segs[T.i];
-  // Zeitleiste
   $("#timeline").innerHTML = T.segs.map((s, i) => {
     const pct = i < T.i ? 100 : i === T.i ? Math.min(100, T.elapsed / s.dur * 100) : 0;
-    return `<div class="tl-seg ${s.kind} ${i < T.i ? "done" : ""} ${i === T.i ? "cur" : ""}" style="--w:${Math.max(s.dur, 40)}" data-i="${i}" title="${esc(s.phase)}${s.k ? " – " + SLOT_LABEL[s.k] : ""} (${fmt(s.dur)})"><div class="fill" style="width:${pct}%"></div><span>${s.k || s.short}</span></div>`;
+    return `<div class="tl-seg ${s.kind} ${i < T.i ? "done" : ""} ${i === T.i ? "cur" : ""}" style="--w:${Math.max(s.dur, 40)}" data-i="${i}" title="${esc(s.phase)}"><div class="fill" style="width:${pct}%"></div><span>${s.k || s.short}</span></div>`;
   }).join("");
-  // Phasen-Labels unter der Zeitleiste
   const groups = []; T.segs.forEach(s => { const l = groups[groups.length - 1]; if (l && l.phase === s.phase) l.w += Math.max(s.dur, 40) + 3; else groups.push({ phase: s.phase, w: Math.max(s.dur, 40) }); });
   $("#tlLabels").innerHTML = groups.map(g => `<div style="flex:${g.w}">${g.phase === "Freie Aussprache" ? "" : esc(g.phase)}</div>`).join("");
-  // Personen
   $$("#stage .spk").forEach(el => {
-    const k = el.dataset.k, name = d ? d[k] : "";
-    const isFree = seg.kind === "free";
-    const active = d && (seg.k === k || isFree);
+    const k = el.dataset.k, isFree = seg.kind === "free", active = d && (seg.k === k || isFree);
     el.className = "spk" + (active ? " active" : "") + (d && !active && seg.kind !== "prep" ? " dim" : "") + (isFree ? " clickable" : "") + (isFree && T.talker === k ? " talking" : "");
-    const talk = T.talk[k] || 0;
-    const sumTalk = SLOTS.reduce((a, s) => a + (T.talk[s] || 0), 0);
-    el.innerHTML = `<div class="av">${k}</div><div><div class="nm">${esc(name || "–")}</div><div class="rl">${SLOT_LABEL[k]}</div>${sumTalk > 0 ? `<div class="talk">Freie Aussprache: ${fmt(talk)} (${Math.round(talk / sumTalk * 100)} %)</div>` : ""}</div>`;
+    el.innerHTML = `<div class="av">${k}</div><div><div class="nm">${esc(d ? d[k] || "–" : "–")}</div><div class="rl">${SLOT_LABEL[k]}</div><div class="talk">${talkTxt(k)}</div></div>`;
   });
-  // Phase
   $("#phaseName").textContent = seg.phase;
-  $("#phaseSub").textContent = seg.k ? `${SLOT_LABEL[seg.k]}${d && d[seg.k] ? ": " + d[seg.k] : ""}` : seg.kind === "free" ? "Freier Wechsel – alle dürfen sprechen" : "Positionen bekannt – Vorbereitung läuft";
-  const hints = {
-    "Eröffnungsrunde": seg.k === "P1" ? "Pro 1 führt in das Thema ein und stellt den konkreten Vorschlag vor. Keine Unterbrechungen." : seg.k === "C1" ? "Contra 1 prüft den Vorschlag kritisch. Keine Unterbrechungen." : "Ergänzen, antworten, grundsätzliche Argumente einbringen. Keine Unterbrechungen.",
-    "Freie Aussprache": "Ohne feste Reihenfolge. Ein Punkt pro Beitrag, an die Gegenseite anknüpfen. Klick auf eine Person zeigt, wer gerade spricht.",
-    "Schlussrunde": "Keine neuen Argumente! Debatte bündeln, entscheidenden Grund nennen, Fazit ziehen.",
-    "Vorbereitung": "Pro- und Contra-Teams stimmen sich ab."
-  };
-  $("#ruleHint").textContent = hints[seg.phase] || "";
-  renderClock();
+  $("#phaseSub").textContent = seg.k ? `${SLOT_LABEL[seg.k]}${d && d[seg.k] ? ": " + d[seg.k] : ""}` : seg.kind === "free" ? "Alle dürfen sprechen" : "";
+  $("#ruleHint").textContent = ruleFor(seg);
   $("#cPrev").disabled = T.i === 0; $("#cNext").disabled = T.i === T.segs.length - 1;
+  renderClock();
 }
 function renderClock() {
   const seg = T.segs[T.i]; if (!seg) return;
-  const rem = seg.dur - T.elapsed;
+  const rem = seg.dur - T.elapsed, frac = Math.max(0, Math.min(1, rem / seg.dur));
+  const cls = rem <= 0 ? "over" : rem <= state.settings.warn ? "warn" : "";
+  const sub = rem <= 0 ? "Zeit überschritten" : T.running ? `von ${fmt(seg.dur)}` : (T.elapsed > 0 ? "pausiert" : `Redezeit ${fmt(seg.dur)}`);
+  // Laptop
   $("#tBig").textContent = fmt(rem);
-  const ring = $("#ring");
-  ring.classList.toggle("warn", rem <= state.settings.warn && rem > 0);
-  ring.classList.toggle("over", rem <= 0);
-  const C = 326.73, frac = Math.max(0, Math.min(1, rem / seg.dur));
-  $("#ringFg").style.strokeDashoffset = rem <= 0 ? 0 : C * (1 - frac);
-  $("#tSub").textContent = rem <= 0 ? "Zeit überschritten" : T.running ? `von ${fmt(seg.dur)}` : (T.elapsed > 0 ? "pausiert" : `Redezeit ${fmt(seg.dur)}`);
+  const ring = $("#ring"); ring.classList.toggle("warn", cls === "warn"); ring.classList.toggle("over", cls === "over");
+  $("#ringFg").style.strokeDashoffset = rem <= 0 ? 0 : RING_C * (1 - frac);
+  $("#tSub").textContent = sub;
   $("#cPlay").innerHTML = T.running ? "⏸ Pause" : "▶ Start";
   const cur = $("#timeline .tl-seg.cur .fill"); if (cur) cur.style.width = Math.min(100, T.elapsed / seg.dur * 100) + "%";
-  if (T.segs[T.i].kind === "free") $$("#stage .spk").forEach(el => {
-    const k = el.dataset.k, t = el.querySelector(".talk"); const sum = SLOTS.reduce((a, s) => a + (T.talk[s] || 0), 0);
-    if (t && sum) t.textContent = `Freie Aussprache: ${fmt(T.talk[k] || 0)} (${Math.round((T.talk[k] || 0) / sum * 100)} %)`;
-  });
+  if (seg.kind === "free") $$("#stage .spk").forEach(el => { const t = el.querySelector(".talk"); if (t) t.textContent = talkTxt(el.dataset.k); });
+  // Präsentation
+  if (P.open && curSlide() && curSlide().type === "timer") {
+    const dk = $("#deck");
+    const t = dk.querySelector(".clock .t"); if (!t) return;
+    t.textContent = fmt(rem);
+    const rb = dk.querySelector(".ringbox"); rb.classList.toggle("warn", cls === "warn"); rb.classList.toggle("over", cls === "over");
+    dk.querySelector(".ringbox .fg").style.strokeDashoffset = rem <= 0 ? 0 : RING_C * (1 - frac);
+    dk.querySelector(".clock .st").textContent = sub;
+    const f = dk.querySelector(".tl .cur i"); if (f) f.style.width = Math.min(100, T.elapsed / seg.dur * 100) + "%";
+    if (seg.kind === "free") dk.querySelectorAll(".sp").forEach(el => { el.querySelector(".tk").textContent = talkTxt(el.dataset.k); });
+    $("#pPlay").textContent = T.running ? "⏸" : "▶";
+  }
 }
-function play() {
-  if (!T.id) return toast("Bitte zuerst eine Debatte auswählen.");
-  ensureAudio();
-  T.running = true; T.last = performance.now(); renderClock();
-}
-function pause() { T.running = false; stopLong(); renderClock(); }
+function play() { if (!T.id) return toast("Bitte zuerst eine Debatte auswählen."); ensureAudio(); T.running = true; T.last = performance.now(); renderClock(); }
+function pause() { T.running = false; stopLong(); if (T.segs.length) renderClock(); }
 function gotoSeg(i) {
   if (i < 0 || i >= T.segs.length) return;
-  const wasRunning = T.running;
-  // Nach dem Wechsel bleibt der Timer pausiert: Der Zeitwächter startet, sobald die nächste Person beginnt.
+  // Nach dem Wechsel pausiert: Der Zeitwächter startet, sobald die nächste Person beginnt.
   pause(); T.i = i; T.elapsed = 0; T.warned = false; T.ended = false; T.talker = null;
-  renderStage();
+  renderStage(); if (P.open && curSlide().type === "timer") renderSlide(true);
 }
+function setTalker(k) { if (T.segs[T.i].kind !== "free") return; T.talker = T.talker === k ? null : k; renderStage(); if (P.open && curSlide().type === "timer") renderSlide(true); }
 setInterval(() => {
   if (!T.running) return;
   const now = performance.now(), dt = (now - T.last) / 1000; T.last = now;
   T.elapsed += dt;
   const seg = T.segs[T.i];
-  if (seg.kind === "free" && T.talker) { T.talk[T.talker] = (T.talk[T.talker] || 0) + dt; }
+  if (seg.kind === "free" && T.talker) T.talk[T.talker] = (T.talk[T.talker] || 0) + dt;
   const rem = seg.dur - T.elapsed;
-  if (!T.warned && state.settings.warn > 0 && rem <= state.settings.warn && seg.dur > state.settings.warn) { T.warned = true; bell(1); flash("rgba(217,144,0,.22)"); }
-  if (!T.ended && rem <= 0) { T.ended = true; bell(2); flash("rgba(196,18,47,.25)"); }
+  if (!T.warned && state.settings.warn > 0 && rem <= state.settings.warn && seg.dur > state.settings.warn) { T.warned = true; bell(1); flash("rgba(255,176,0,.28)"); }
+  if (!T.ended && rem <= 0) { T.ended = true; bell(2); flash("rgba(230,1,44,.3)"); }
   renderClock();
 }, 100);
 
@@ -928,29 +1054,27 @@ $("#cPlay").onclick = () => T.running ? pause() : play();
 $("#cNext").onclick = () => gotoSeg(T.i + 1);
 $("#cPrev").onclick = () => gotoSeg(T.i - 1);
 $("#cReset").onclick = () => gotoSeg(T.i);
-$("#cFull").onclick = toggleFull;
+$("#cPres").onclick = () => { if (!T.id) return toast("Bitte zuerst eine Debatte auswählen."); openPres(s => s.type === "timer" && s.id === T.id); };
 $("#timeline").onclick = e => { const s = e.target.closest(".tl-seg"); if (s) gotoSeg(+s.dataset.i); };
-$$("#stage .spk").forEach(el => el.onclick = () => {
-  if (T.segs[T.i].kind !== "free") return;
-  T.talker = T.talker === el.dataset.k ? null : el.dataset.k; renderStage();
-});
-function toggleFull() {
-  const st = $("#stage");
-  if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen();
+$$("#stage .spk").forEach(el => el.onclick = () => setTalker(el.dataset.k));
+function flash(c) {
+  [$("#stage"), $("#deck .s-timer")].forEach(st => {
+    if (!st) return; st.style.setProperty("--flash", c); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+    setTimeout(() => st.classList.remove("flash"), 1100);
+  });
 }
-function flash(c) { const st = $("#stage"); st.style.setProperty("--flash", c); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash"); clearTimeout(flash.h); flash.h = setTimeout(() => st.classList.remove("flash"), 1000); }
 document.addEventListener("keydown", e => {
+  if (P.open) return presKey(e);
   if (!$("#tab-debatte").classList.contains("on")) return;
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
   if (e.code === "Space") { e.preventDefault(); T.running ? pause() : play(); }
   else if (e.key === "ArrowRight") gotoSeg(T.i + 1);
   else if (e.key === "ArrowLeft") gotoSeg(T.i - 1);
   else if (e.key.toLowerCase() === "r") gotoSeg(T.i);
-  else if (e.key.toLowerCase() === "f") toggleFull();
-  else if (/^[1-4]$/.test(e.key) && T.segs[T.i].kind === "free") { const k = ["P1", "C1", "P2", "C2"][+e.key - 1]; T.talker = T.talker === k ? null : k; renderStage(); }
+  else if (/^[1-4]$/.test(e.key)) setTalker(SLOTS[+e.key - 1]);
 });
 
-/* Klingel per Web Audio (kein Download nötig) */
+/* Klingel (Web Audio) */
 let AC = null;
 function ensureAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { } }
 function ding(t0) {
@@ -961,24 +1085,21 @@ function ding(t0) {
     o.connect(v).connect(AC.destination); o.start(t0); o.stop(t0 + 1.5);
   });
 }
-function bell(n) {
-  if (!state.settings.sound) return; ensureAudio(); if (!AC) return;
-  for (let k = 0; k < n; k++) ding(AC.currentTime + k * 0.42);
-}
+function bell(n) { if (!state.settings.sound) return; ensureAudio(); if (!AC) return; for (let k = 0; k < n; k++) ding(AC.currentTime + k * 0.42); }
 function stopLong() { if (T.longBell) { clearInterval(T.longBell); T.longBell = null; } }
 $("#btnBell").onclick = () => { ensureAudio(); bell(1); };
 $("#optSound").onchange = e => { state.settings.sound = e.target.checked; save(); };
-// Dauerklingeln-Knopf (gedrückt halten)
 (function () {
-  const b = document.createElement("button"); b.className = "btn"; b.textContent = "🔔🔔🔔"; b.title = "Dauerklingeln (gedrückt halten)";
-  $(".controls").appendChild(b);
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "🔔 Dauer"; b.title = "Dauerklingeln (gedrückt halten)";
+  $(".controls").insertBefore(b, $("#cPres"));
   const start = e => { e.preventDefault(); ensureAudio(); if (!AC) return; stopLong(); ding(AC.currentTime); T.longBell = setInterval(() => ding(AC.currentTime), 160); };
   b.addEventListener("pointerdown", start);
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stopLong));
 })();
 
 /* ============ 5 Jury ============ */
-function total(sc) { return CRIT.reduce((a, [c]) => a + (parseFloat(sc && sc[c]) || 0), 0); }
+const total = sc => CRIT.reduce((a, [c]) => a + (parseFloat(sc && sc[c]) || 0), 0);
+const fmtPts = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
 function renderJury() {
   const sel = $("#jurySelect"), list = allDebates();
   sel.innerHTML = list.length ? list.map(x => `<option value="${x.d.id}">${esc(debLabel(x))}</option>`).join("") : `<option value="">Noch keine Debatten</option>`;
@@ -986,8 +1107,8 @@ function renderJury() {
   const x = sel.value && findDeb(sel.value);
   if (!x) { $("#scoreTable").innerHTML = ""; $("#juryTitle").textContent = "Bewertung"; renderRank(); return; }
   const d = x.d; d.scores = d.scores || {};
-  $("#juryTitle").innerHTML = `${esc(x.r.name)} · Debatte ${x.di + 1}<br><small style="font-weight:500">${esc(d.topic || "")}</small>`;
-  const totals = SLOTS.map(k => total(d.scores[k])); const max = Math.max(...totals);
+  $("#juryTitle").innerHTML = `${esc(x.r.name)} · Debatte ${x.di + 1}<br><small style="font-family:var(--body);text-transform:none;font-weight:600">${esc(d.topic || "")}</small>`;
+  const totals = SLOTS.map(k => total(d.scores[k])), max = Math.max(...totals);
   $("#scoreTable").innerHTML = `<thead><tr><th>Person</th>${CRIT.map(([, n]) => `<th class="n">${n}</th>`).join("")}<th class="n">Summe</th><th>Notizen / Feedback</th></tr></thead><tbody>` +
     SLOTS.map((k, i) => {
       const sc = d.scores[k] || {};
@@ -997,7 +1118,6 @@ function renderJury() {
     }).join("") + "</tbody>";
   renderRank();
 }
-const fmtPts = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
 $("#jurySelect").onchange = e => { state.current = e.target.value; save(); renderJury(); };
 $("#scoreTable").addEventListener("input", e => {
   const el = e.target, x = findDeb($("#jurySelect").value); if (!x || !el.dataset.k) return;
@@ -1013,34 +1133,222 @@ $("#scoreTable").addEventListener("input", e => {
   save(); renderRank();
 });
 $("#scoreTable").addEventListener("change", e => { if (e.target.type === "number") renderJury(); });
-function renderRank() {
+function ranking() {
   const st = stats();
-  const rows = Object.entries(st).filter(([, s]) => s.scored > 0).map(([n, s]) => ({ n, ...s, avg: s.pts / s.scored })).sort((a, b) => b.avg - a.avg || b.pts - a.pts);
+  return Object.entries(st).filter(([, s]) => s.scored > 0).map(([n, s]) => ({ n, ...s, avg: s.pts / s.scored })).sort((a, b) => b.avg - a.avg || b.pts - a.pts);
+}
+function renderRank() {
+  const rows = ranking();
   if (!rows.length) { $("#rankTable").innerHTML = `<tbody><tr><td class="hint">Noch keine Bewertungen eingetragen.</td></tr></tbody>`; return; }
-  const medal = ["🥇", "🥈", "🥉"];
-  $("#rankTable").innerHTML = `<thead><tr><th class="n">#</th><th>Name</th><th class="n">bewertete Debatten</th><th class="n">Summe</th><th class="n">Ø pro Debatte</th></tr></thead><tbody>` +
-    rows.map((r, i) => `<tr><td class="n medal">${medal[i] || i + 1}</td><td><b>${esc(r.n)}</b></td><td class="n">${r.scored}</td><td class="n">${fmtPts(r.pts)}</td><td class="n"><b>${fmtPts(r.avg)}</b></td></tr>`).join("") + "</tbody>";
+  $("#rankTable").innerHTML = `<thead><tr><th class="n">Platz</th><th>Name</th><th class="n">bewertete Debatten</th><th class="n">Summe</th><th class="n">Ø pro Debatte</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr><td class="n"><b>${i + 1}</b></td><td><b>${esc(r.n)}</b></td><td class="n">${r.scored}</td><td class="n">${fmtPts(r.pts)}</td><td class="n"><b>${fmtPts(r.avg)}</b></td></tr>`).join("") + "</tbody>";
 }
 $("#btnPrintRank").onclick = () => printSection("jury");
+$("#btnPresRank").onclick = () => { if (!ranking().length) return toast("Noch keine Bewertungen."); openPres(s => s.type === "ranking"); };
+
+/* ============ PRÄSENTATION ============ */
+const P = { open: false, i: 0, slides: [], rankStep: 0, spin: [], idle: null };
+const curSlide = () => P.slides[P.i];
+function buildSlides() {
+  const s = [{ type: "title", label: "Titel" }, { type: "ablauf", label: "Ablauf einer Debatte" }];
+  state.rounds.forEach((r, ri) => {
+    s.push({ type: "round", ri, label: r.name });
+    if (r.debates.length > 1) s.push({ type: "overview", ri, label: `${r.name} · Übersicht` });
+    r.debates.forEach((d, di) => {
+      s.push({ type: "debate", ri, di, id: d.id, label: `${r.name} · Debatte ${di + 1}` });
+      s.push({ type: "timer", ri, di, id: d.id, label: `${r.name} · Debatte ${di + 1} · Timer` });
+    });
+  });
+  if (ranking().length) s.push({ type: "ranking", label: "Siegerehrung" });
+  return s;
+}
+function openPres(match) {
+  P.slides = buildSlides();
+  P.i = match ? Math.max(0, P.slides.findIndex(match)) : 0;
+  P.open = true; $("#pres").hidden = false; document.body.classList.add("presenting");
+  $("#pJump").innerHTML = P.slides.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join("");
+  const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => { });
+  ensureAudio(); renderSlide(); wake();
+}
+function closePres() {
+  P.open = false; stopSpin(); $("#pres").hidden = true; document.body.classList.remove("presenting");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+  if ($("#tab-debatte").classList.contains("on")) { renderDebSelect(); renderStage(); }
+}
+function goSlide(n) { if (n < 0 || n >= P.slides.length) return; P.i = n; P.rankStep = 0; renderSlide(); }
+function next() {
+  const s = curSlide();
+  if (s.type === "ranking" && P.rankStep < Math.min(3, ranking().length)) { P.rankStep++; revealRank(); return; }
+  goSlide(P.i + 1);
+}
+function prev() { goSlide(P.i - 1); }
+function stopSpin() { P.spin.forEach(clearInterval); P.spin = []; }
+const fit = (txt, base, min, perChar) => Math.max(min, Math.min(base, base - (txt.length - 40) * perChar));
+const bars = (...b) => b.map(([c, cls]) => `<div class="bar ${cls}" style="background:${c}"></div>`).join("");
+
+function slideHTML(s) {
+  const st = state.settings;
+  if (s.type === "title") return `<div class="slide s-title">
+      ${bars(["var(--mint)", "b1"], ["var(--purple)", "b2"], ["var(--red)", "b3"])}
+      <svg class="bubbles" viewBox="0 0 48 40"><path d="M3 3h24v16H12l-6 5v-5H3z" fill="none" stroke="#1d7be3" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 15H21v16h15l6 5v-5h3z" fill="none" stroke="#e6012c" stroke-width="2.6" stroke-linejoin="round"/></svg>
+      <div class="wrap"><div class="H" style="--ts:${Math.min(8.4, 84 / (Math.max(...String(st.title || " ").split(/s+/).map(w => w.length)) * 1.02)).toFixed(2)}cqw">${esc(st.title)}</div>${st.subtitle ? `<div class="sub">${esc(st.subtitle)}</div>` : ""}
+      <div class="meta">${state.names.length} Debattierende · ${state.rounds.length} Runde${state.rounds.length === 1 ? "" : "n"}</div></div></div>`;
+  if (s.type === "ablauf") return `<div class="slide s-ablauf"><div class="H ttl">So läuft eine Debatte ab</div>
+      <div class="cols">
+        <div class="col"><div class="num">01</div><div class="nm">Eröffnungs&shy;runde</div><div class="dur">4 × ${fmtMinS(st.open)}</div>
+          <div class="ord"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
+          <p>Jede Person beantwortet die Streitfrage – ohne Unterbrechung.</p></div>
+        <div class="col mid"><div class="num">02</div><div class="nm">Freie Aussprache</div><div class="dur">${fmtMinS(st.free)}</div>
+          <p>Freier Wechsel ohne feste Reihenfolge. Argumente prüfen, nachfragen, antworten.</p></div>
+        <div class="col"><div class="num">03</div><div class="nm">Schluss&shy;runde</div><div class="dur">4 × ${fmtMinS(st.close)}</div>
+          <div class="ord"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
+          <p>Fazit ziehen – keine neuen Argumente.</p></div>
+      </div>
+      <div class="bell"><span><b>🔔</b> ${st.warn} Sek. vor Ablauf</span><span><b>🔔🔔</b> Zeit abgelaufen</span></div></div>`;
+  if (s.type === "round") {
+    const r = state.rounds[s.ri], topics = [...new Set(r.debates.map(d => d.topic).filter(Boolean))];
+    return `<div class="slide s-round">${bars(["var(--red)", "b1"], ["var(--mint)", "b2"])}
+      <div class="wrap"><div class="H big">Runde <span class="no">${s.ri + 1}</span></div>
+      <div class="nm">${esc(r.name)}</div>
+      ${topics.length === 1 ? `<div class="topic">${esc(topics[0])}</div>` : `<div class="topic">${r.debates.length} Debatten${topics.length > 1 ? " · verschiedene Themen" : ""}</div>`}</div></div>`;
+  }
+  if (s.type === "overview") {
+    const r = state.rounds[s.ri], n = r.debates.length;
+    const cols = n > 4 ? 2 : 1, rowsN = Math.ceil(n / cols);
+    const fs = Math.min(3, 11 / rowsN / (cols === 2 ? 1.25 : 1)).toFixed(2), gh = Math.min(34, rowsN * 9.5);
+    return `<div class="slide s-overview"><div class="H ttl">Runde ${s.ri + 1} · ${esc(r.name)}</div>
+      <div class="kick">Wer debattiert wo?</div>
+      <div class="grid" style="grid-template-columns:repeat(${cols},1fr);--fs:${fs}cqw;--gh:${gh}cqw">${r.debates.map((d, di) => `
+        <div class="dc"><div class="lab">D${di + 1}${d.room ? `<small>${esc(d.room)}</small>` : ""}</div>
+        <div class="sd p"><i>PRO</i>${esc(d.P1 || "–")} · ${esc(d.P2 || "–")}</div>
+        <div class="sd c"><i>CONTRA</i>${esc(d.C1 || "–")} · ${esc(d.C2 || "–")}</div></div>`).join("")}</div>
+      ${r.spare.length ? `<div class="spare">Zeitnahme / Jury: ${r.spare.map(esc).join(", ")}</div>` : ""}</div>`;
+  }
+  if (s.type === "debate") {
+    const r = state.rounds[s.ri], d = r.debates[s.di], q = d.topic || "Thema folgt";
+    const longest = Math.max(...SLOTS.map(k => (d[k] || "").length)), ns = Math.min(5, 34 / Math.max(longest, 6)).toFixed(2);
+    const person = k => `<div class="p" style="--ns:${ns}cqw"><span class="r">${k}</span><span class="n" data-final="${esc(d[k] || "–")}" data-k="${k}">${esc(d[k] || "–")}</span></div>`;
+    return `<div class="slide s-debate">
+      <div class="top"><div class="kicker">Runde ${s.ri + 1} · Debatte ${s.di + 1}</div><div class="q" style="--qs:${fit(q, 2.8, 1.7, .022).toFixed(2)}cqw">${esc(q)}</div>${d.room ? `<div class="room">${esc(d.room)}</div>` : ""}</div>
+      <div class="split">
+        <div class="half pro"><div class="side H">Pro</div><div class="who">${person("P1")}${person("P2")}</div></div>
+        <div class="half con"><div class="side H">Contra</div><div class="who">${person("C1")}${person("C2")}</div></div>
+        <div class="vs">VS</div>
+      </div></div>`;
+  }
+  if (s.type === "timer") {
+    const r = state.rounds[s.ri], d = r.debates[s.di], q = d.topic || "";
+    const seg = T.segs[T.i], isFree = seg.kind === "free";
+    const sp = k => {
+      const on = seg.k === k || isFree, off = !on && seg.kind !== "prep";
+      return `<div class="sp ${on ? "on" : ""} ${off ? "off" : ""} ${isFree && T.talker === k ? "talk" : ""}" data-k="${k}"><div class="r">${k}</div><div><div class="n">${esc(d[k] || "–")}</div><div class="tk">${talkTxt(k)}</div></div></div>`;
+    };
+    const who = seg.k ? `${SLOT_LABEL[seg.k]} · ${d[seg.k] || ""}` : isFree ? "Alle dürfen sprechen" : "";
+    return `<div class="slide s-timer">
+      <div class="head"><span class="tag">R${s.ri + 1} · D${s.di + 1}</span><div class="q" style="--qs:${fit(q, 1.7, 1.15, .011).toFixed(2)}cqw">${esc(q)}</div></div>
+      <div class="main">
+        <div class="team pro"><div class="lbl">Pro</div>${sp("P1")}${sp("P2")}</div>
+        <div class="ctr"><div class="phase ${seg.kind === "free" ? "free" : seg.kind === "prep" ? "prep" : ""}">${esc(seg.phase)}</div>
+          <div class="whom">${esc(who)}</div>
+          <div class="ringbox"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="8"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="8" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg>
+          <div class="clock"><div class="t">0:00</div><div class="st"></div></div></div></div>
+        <div class="team con"><div class="lbl">Contra</div>${sp("C1")}${sp("C2")}</div>
+      </div>
+      <div><div class="tl">${T.segs.map((g, i) => `<div class="${g.kind} ${i < T.i ? "done" : ""} ${i === T.i ? "cur" : ""}" style="--w:${Math.max(g.dur, 40)}" data-i="${i}"><i style="width:${i < T.i ? 100 : 0}%"></i><span>${g.k || g.short}</span></div>`).join("")}</div>
+      <div class="rule">${esc(ruleFor(seg))}</div></div></div>`;
+  }
+  if (s.type === "ranking") {
+    const rk = ranking(), pl = (i, cls) => rk[i] ? `<div class="pl ${cls}" data-p="${i}"><div class="nm">${esc(rk[i].n)}</div><div class="pts">Ø ${fmtPts(rk[i].avg)} Punkte</div><div class="blk">${i + 1}</div></div>` : `<div class="pl ${cls}"></div>`;
+    return `<div class="slide s-rank"><div class="H ttl">Siegerehrung</div><div class="hintx">→ aufdecken</div>
+      <div class="podium">${pl(1, "p2")}${pl(0, "p1")}${pl(2, "p3")}</div></div>`;
+  }
+  return "";
+}
+const fmtMinS = s => s % 60 === 0 ? `${s / 60} Min.` : fmt(s) + " Min.";
+function revealRank() {
+  const n = Math.min(3, ranking().length);
+  // Reihenfolge: Platz 3, dann 2, dann 1
+  for (let step = 1; step <= P.rankStep; step++) { const idx = n - step; const el = $(`#deck .pl[data-p="${idx}"]`); if (el) el.classList.add("show"); }
+  if (P.rankStep === n && n > 0) bell(1);
+}
+function renderSlide(soft) {
+  const s = curSlide(); if (!s) return;
+  stopSpin();
+  if (s.type === "timer" && T.id !== s.id) loadDebate(s.id);
+  const dk = $("#deck");
+  dk.innerHTML = slideHTML(s) + `<div class="pres-progress" style="width:${(P.i + 1) / P.slides.length * 100}%"></div><div class="pres-count">${P.i + 1} / ${P.slides.length}</div>`;
+  if (soft) dk.querySelector(".slide").style.animation = "none";
+  $("#pJump").value = P.i;
+  $("#pPlay").hidden = s.type !== "timer";
+  if (s.type === "timer") {
+    renderClock();
+    dk.querySelectorAll(".sp").forEach(el => el.onclick = e => { e.stopPropagation(); setTalker(el.dataset.k); });
+    dk.querySelectorAll(".tl div[data-i]").forEach(el => el.onclick = e => { e.stopPropagation(); gotoSeg(+el.dataset.i); });
+  }
+  if (s.type === "debate" && !soft) spinNames();
+  if (s.type === "ranking") revealRank();
+}
+function spinNames() {
+  const els = [...$$("#deck .s-debate .n")], pool = state.names.length ? state.names : els.map(e => e.dataset.final);
+  els.forEach((el, i) => {
+    el.classList.add("spin");
+    const iv = setInterval(() => { el.textContent = pool[Math.floor(Math.random() * pool.length)]; }, 65);
+    P.spin.push(iv);
+    setTimeout(() => { clearInterval(iv); el.textContent = el.dataset.final; el.classList.remove("spin"); el.classList.add("land"); }, 700 + i * 420);
+  });
+}
+function presKey(e) {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName) && e.key !== "Escape") return;
+  const s = curSlide(), timer = s.type === "timer", k = e.key;
+  wake();
+  if (k === "Escape") { if (!document.fullscreenElement) closePres(); return; }
+  if (k === "PageDown") { e.preventDefault(); next(); return; }
+  if (k === "PageUp") { e.preventDefault(); prev(); return; }
+  if (k.toLowerCase() === "f") { toggleFull(); return; }
+  if (timer) {
+    if (e.code === "Space") { e.preventDefault(); T.running ? pause() : play(); }
+    else if (k === "ArrowRight") { T.i < T.segs.length - 1 ? gotoSeg(T.i + 1) : next(); }
+    else if (k === "ArrowLeft") { T.i > 0 ? gotoSeg(T.i - 1) : prev(); }
+    else if (k.toLowerCase() === "r") gotoSeg(T.i);
+    else if (/^[1-4]$/.test(k)) setTalker(SLOTS[+k - 1]);
+    return;
+  }
+  if (["ArrowRight", "ArrowDown", "Enter"].includes(k) || e.code === "Space") { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); prev(); }
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && P.open) wake(); });
+function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); }
+function wake() {
+  $("#presCtl").classList.remove("hide"); $("#pres").classList.remove("idle");
+  clearTimeout(P.idle); P.idle = setTimeout(() => { $("#presCtl").classList.add("hide"); $("#pres").classList.add("idle"); }, 2600);
+}
+$("#pres").addEventListener("mousemove", wake);
+$("#deck").addEventListener("click", e => { wake(); const s = curSlide(); if (s.type === "timer") return; const r = $("#deck").getBoundingClientRect(); (e.clientX - r.left < r.width * .25) ? prev() : next(); });
+$("#pPrev").onclick = () => { const s = curSlide(); if (s.type === "timer" && T.i > 0) gotoSeg(T.i - 1); else prev(); };
+$("#pNext").onclick = () => { const s = curSlide(); if (s.type === "timer" && T.i < T.segs.length - 1) gotoSeg(T.i + 1); else next(); };
+$("#pPlay").onclick = () => T.running ? pause() : play();
+$("#pFull").onclick = toggleFull;
+$("#pClose").onclick = closePres;
+$("#pJump").onchange = e => { goSlide(+e.target.value); e.target.blur(); };
+$("#btnPresent").onclick = () => openPres();
 
 /* ============ Einstellungen ============ */
 function renderSettings() {
   const s = state.settings;
   $("#setOpen").value = s.open; $("#setFree").value = s.free; $("#setClose").value = s.close; $("#setWarn").value = s.warn; $("#setPrep").value = s.prep;
+  $("#setTitle").value = s.title; $("#setSub").value = s.subtitle;
   $("#optPersist").checked = s.persist; $("#optSound").checked = s.sound;
-  $("#dOpen").textContent = `4 × ${fmtMin(s.open)}`; $("#dFree").textContent = fmtMin(s.free); $("#dClose").textContent = `4 × ${fmtMin(s.close)}`;
-  $("#persistInfo").textContent = s.persist ? "Damit nach dem Neuladen nichts verloren geht, merkt sich nur dieser Browser die Eingaben (abschaltbar unter „Ablauf & Regeln“)." : "Die Eingaben werden derzeit nicht gespeichert und sind nach dem Schließen weg.";
+  $("#dOpen").textContent = `4 × ${fmtMinS(s.open)}`; $("#dFree").textContent = fmtMinS(s.free); $("#dClose").textContent = `4 × ${fmtMinS(s.close)}`;
 }
-const fmtMin = s => s % 60 === 0 ? `${s / 60} Min.` : fmt(s) + " Min.";
 [["#setOpen", "open"], ["#setFree", "free"], ["#setClose", "close"], ["#setWarn", "warn"], ["#setPrep", "prep"]].forEach(([id, k]) => {
   $(id).addEventListener("change", e => {
-    const v = Math.max(0, parseInt(e.target.value, 10) || 0); state.settings[k] = v; save(); renderSettings();
-    if (T.id) { const keep = T.id; loadDebate(keep); }
-    T.segs = buildSegs(); if (T.i >= T.segs.length) T.i = 0;
+    state.settings[k] = Math.max(0, parseInt(e.target.value, 10) || 0); save(); renderSettings();
+    if (T.id) loadDebate(T.id); else T.segs = buildSegs();
   });
 });
-$("#btnStdTimes").onclick = () => { Object.assign(state.settings, { open: 120, free: 720, close: 60, warn: 15 }); save(); renderSettings(); T.segs = buildSegs(); toast("Wettbewerbszeiten gesetzt"); };
-$("#optPersist").onchange = e => { state.settings.persist = e.target.checked; if (!e.target.checked) { try { localStorage.removeItem(KEY); } catch (x) { } } save(); renderSettings(); toast(e.target.checked ? "Wird auf diesem Gerät gemerkt" : "Gespeicherte Daten entfernt"); };
+[["#setTitle", "title"], ["#setSub", "subtitle"]].forEach(([id, k]) => $(id).addEventListener("input", e => { state.settings[k] = e.target.value; save(); }));
+$("#btnStdTimes").onclick = () => { Object.assign(state.settings, { open: 120, free: 720, close: 60, warn: 15 }); save(); renderSettings(); if (T.id) loadDebate(T.id); else T.segs = buildSegs(); toast("Wettbewerbszeiten gesetzt"); };
+$("#optPersist").onchange = e => { state.settings.persist = e.target.checked; if (!e.target.checked) { try { localStorage.removeItem(KEY); } catch (x) { } } save(); toast(e.target.checked ? "Wird in diesem Browser gemerkt" : "Gespeicherte Daten entfernt"); };
 $("#btnExport").onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);

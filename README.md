@@ -11,7 +11,10 @@ Eine einzelne Webseite (`index.html`) für Schulwettbewerbe im Format von *Jugen
    - Namen per Klick tauschen, Zuteilung drucken
 4. **Debatte leiten** – Beamer-taugliche Ansicht mit Zeitleiste, Countdown-Ring und Klingelzeichen
    (1× 15 s vor Ende, 2× bei Ablauf, Dauerklingeln per Knopf), Redeanteile in der Freien Aussprache
-5. **Jury** – Punkte nach den vier Kriterien (Sachkenntnis, Ausdrucksvermögen, Gesprächsfähigkeit, Überzeugungskraft), Gesamtwertung über alle Runden
+5. **Präsentation** – Vollbild-Folien fürs Smartboard (passen sich jeder Bildschirmgröße an):
+   Titel → Ablauf → „Runde 1“ → Übersicht → je Debatte Pro vs. Contra (mit Los-Animation) → großer Timer → Siegerehrung.
+   Bedienung mit Pfeiltasten, Presenter-Fernbedienung (Bild↑/↓) oder Klick.
+6. **Jury** – Punkte nach den vier Kriterien (Sachkenntnis, Ausdrucksvermögen, Gesprächsfähigkeit, Überzeugungskraft), Gesamtwertung über alle Runden
 
 ## Datenschutz (DSGVO)
 
@@ -29,3 +32,7 @@ Eine einzelne Webseite (`index.html`) für Schulwettbewerbe im Format von *Jugen
 Die Datei funktioniert auch offline: einfach `index.html` doppelklicken.
 
 *Inoffizielles Hilfsmittel – nicht von der Jugend debattiert gGmbH herausgegeben.*
+
+## Schrift
+
+Überschriften: *Mattone* von Collletttivo, lizenziert unter der SIL Open Font License 1.1 (`fonts/OFL-Mattone.txt`).
