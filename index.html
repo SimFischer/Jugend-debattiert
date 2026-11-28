@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JD-Planer – Debatten-Werkzeug für den Schulwettbewerb</title>
+<meta name="description" content="Positionen auslosen, Debatten moderieren, Zeit nehmen und bewerten – alles lokal im Browser, ohne Datenübertragung.">
+<!-- Datenschutz: Diese Seite lädt KEINE externen Ressourcen (keine Schriften, keine CDNs, kein Tracking). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{
+  --brand:#c4122f; --brand-d:#8f0c22; --brand-l:#fde8eb;
+  --ink:#1d2230; --muted:#5d6475; --line:#e3e1dc; --bg:#f6f5f2; --card:#fff;
+  --pro:#1b65a6; --pro-l:#e5f0fa; --con:#c25208; --con-l:#fdeee2;
+  --ok:#1f7a4d; --warn:#d99000; --over:#c4122f;
+  --r:14px; --sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem}
+p{margin:.3em 0 .8em}
+small,.muted{color:var(--muted)}
+
+/* Kopf */
+header.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.top-inner{max-width:1200px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.2rem;letter-spacing:.01em}
+.logo svg{width:38px;height:30px}
+.logo small{display:block;font-weight:500;font-size:.72rem;color:#ffd9de;letter-spacing:.02em}
+nav.tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-left:auto}
+nav.tabs button{background:transparent;border:0;color:#fff;padding:.5rem .8rem;border-radius:999px;cursor:pointer;font-weight:600;opacity:.85}
+nav.tabs button:hover{background:rgba(255,255,255,.14);opacity:1}
+nav.tabs button.on{background:#fff;color:var(--brand);opacity:1}
+nav.tabs .num{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:rgba(255,255,255,.25);font-size:.75em;margin-right:.35em}
+nav.tabs button.on .num{background:var(--brand);color:#fff}
+
+main{max-width:1200px;margin:0 auto;padding:1.4rem 1rem 4rem}
+section.tab{display:none}
+section.tab.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{transform:translateY(4px)}to{transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.1rem 1.2rem;margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+.btn{display:inline-flex;align-items:center;gap:.4em;border:1px solid var(--line);background:#fff;padding:.5rem .9rem;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s}
+.btn:hover{border-color:#c9c6bf;background:#fbfaf8}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-d)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--brand)}
+.btn.big{padding:.75rem 1.3rem;font-size:1.05rem;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.chk{display:flex;gap:.5rem;align-items:flex-start;cursor:pointer}
+label.chk input{margin-top:.25rem;accent-color:var(--brand)}
+textarea,input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem;background:#fff;width:100%}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--brand-l);border-color:var(--brand)}
+textarea{min-height:260px;resize:vertical;font-family:inherit}
+.field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.7rem}
+.field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
+
+.pill{display:inline-flex;align-items:center;gap:.3em;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;background:#eeece7;color:var(--muted)}
+.pill.pro{background:var(--pro-l);color:var(--pro)}
+.pill.con{background:var(--con-l);color:var(--con)}
+.pill.brand{background:var(--brand-l);color:var(--brand)}
+
+.notice{display:flex;gap:.7rem;align-items:flex-start;background:#eef6f1;border:1px solid #cfe6d8;color:#174d33;border-radius:12px;padding:.7rem .9rem;font-size:.92rem}
+.notice svg{flex:none;margin-top:.1rem}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:1.2rem;align-items:center;margin-bottom:1.2rem}
+.hero h1{font-size:2rem}
+.hero h1 em{font-style:normal;color:var(--brand)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+
+/* Teilnehmende */
+.namechips{display:flex;flex-wrap:wrap;gap:.35rem}
+.namechips span{background:#f1efea;border-radius:8px;padding:.2rem .5rem;font-size:.9rem}
+.namechips span.dup{background:var(--brand-l);color:var(--brand)}
+.stat{font-size:2rem;font-weight:800;line-height:1}
+.statbox{background:#faf9f6;border:1px solid var(--line);border-radius:12px;padding:.8rem;text-align:center}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.45rem .5rem;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.n,th.n{text-align:center}
+
+/* Themen */
+.topiclist{list-style:none;padding:0;margin:0}
+.topiclist li{display:flex;gap:.5rem;align-items:center;padding:.45rem .2rem;border-bottom:1px dashed var(--line)}
+.topiclist li .q{flex:1}
+.iconbtn{border:0;background:transparent;cursor:pointer;padding:.2rem .4rem;border-radius:6px;color:var(--muted)}
+.iconbtn:hover{background:#f0eee9;color:var(--brand)}
+.draw{font-size:1.35rem;font-weight:700;text-align:center;padding:1.2rem;border-radius:12px;background:var(--brand-l);color:var(--brand-d);min-height:4.2rem;display:grid;place-items:center}
+
+/* Runden */
+details.round{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:1rem;overflow:hidden}
+details.round>summary{list-style:none;cursor:pointer;padding:.9rem 1.2rem;display:flex;align-items:center;gap:.7rem;font-weight:700;background:#fbfaf7;border-bottom:1px solid var(--line)}
+details.round>summary::-webkit-details-marker{display:none}
+details.round>summary .chev{transition:.2s;color:var(--muted)}
+details.round[open]>summary .chev{transform:rotate(90deg)}
+.round-body{padding:1rem 1.2rem}
+.debates{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
+.deb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.deb-h{padding:.6rem .8rem;border-bottom:1px solid var(--line);display:flex;gap:.5rem;align-items:center}
+.deb-h b{white-space:nowrap}
+.deb-h select{padding:.3rem .4rem;font-size:.85rem}
+.sides{display:grid;grid-template-columns:1fr 1fr}
+.side{padding:.6rem .7rem;display:flex;flex-direction:column;gap:.4rem}
+.side.pro{background:var(--pro-l)}
+.side.con{background:var(--con-l)}
+.side h4{margin:0;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.side.pro h4{color:var(--pro)} .side.con h4{color:var(--con)}
+.slot{display:flex;align-items:center;gap:.45rem;background:#fff;border-radius:9px;padding:.4rem .5rem;cursor:pointer;border:2px solid transparent;transition:.12s;font-weight:600;min-height:2.3rem}
+.slot:hover{border-color:#d7d3cb}
+.slot.sel{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
+.slot .tag{flex:none;font-size:.72rem;font-weight:800;color:#fff;border-radius:6px;padding:.1rem .35rem}
+.pro .slot .tag{background:var(--pro)} .con .slot .tag{background:var(--con)}
+.slot .empty{color:#aaa;font-weight:500;font-style:italic}
+.deb-f{padding:.55rem .8rem;display:flex;gap:.4rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.deb-f .btn{padding:.35rem .65rem;font-size:.85rem}
+.spare{margin-top:1rem;border:1px dashed #cfcbc2;border-radius:12px;padding:.7rem .8rem;background:#fcfbf9}
+.spare .slots{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.spare .slot{background:#f1efea}
+.hint{font-size:.85rem;color:var(--muted)}
+
+/* Bühne / Timer */
+#stage{background:linear-gradient(180deg,#fff 0%,#f6f4f0 100%);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:1.2rem;position:relative;overflow:hidden}
+#stage:fullscreen{border-radius:0;padding:2.2vw;display:flex;flex-direction:column;justify-content:center;background:#fff}
+#stage.flash::after{content:"";position:absolute;inset:0;background:var(--flash,rgba(217,144,0,.25));animation:flash .9s ease-out forwards;pointer-events:none}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.st-topic{text-align:center;margin-bottom:1rem}
+.st-topic .lbl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.st-topic h2{font-size:clamp(1.3rem,2.6vw,2.4rem);margin:.2em auto 0;max-width:30ch}
+.timeline{display:flex;gap:3px;margin:0 0 1.2rem;user-select:none}
+.tl-seg{flex:var(--w);background:#e9e6e0;border-radius:6px;height:34px;position:relative;cursor:pointer;overflow:hidden;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#6b6f7c;min-width:26px}
+.tl-seg .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(0,0,0,.08)}
+.tl-seg span{position:relative}
+.tl-seg.pro{background:var(--pro-l);color:var(--pro)}
+.tl-seg.con{background:var(--con-l);color:var(--con)}
+.tl-seg.free{background:#ecebf5;color:#4b4c7a}
+.tl-seg.done{opacity:.55}
+.tl-seg.cur{outline:3px solid var(--ink);outline-offset:1px;opacity:1}
+.tl-labels{display:flex;gap:3px;margin-top:-.9rem;margin-bottom:1rem;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tl-labels div{text-align:center}
+.arena{display:grid;grid-template-columns:1fr minmax(260px,1.1fr) 1fr;gap:1.2rem;align-items:center}
+@media(max-width:900px){.arena{grid-template-columns:1fr 1fr}.arena .center{grid-column:1/-1;order:-1}}
+.team{display:flex;flex-direction:column;gap:.8rem}
+.team h3{margin:0;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.team.pro h3{color:var(--pro)} .team.con h3{color:var(--con)}
+.spk{background:#fff;border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;transition:.25s;position:relative}
+.spk .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:1rem}
+.team.pro .av{background:var(--pro)} .team.con .av{background:var(--con)}
+.spk .nm{font-weight:800;font-size:clamp(1rem,1.5vw,1.35rem);line-height:1.1}
+.spk .rl{font-size:.78rem;color:var(--muted);font-weight:700}
+.spk .talk{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.spk.active{transform:scale(1.04)}
+.team.pro .spk.active{border-color:var(--pro);box-shadow:0 0 0 5px var(--pro-l),0 10px 24px rgba(27,101,166,.18)}
+.team.con .spk.active{border-color:var(--con);box-shadow:0 0 0 5px var(--con-l),0 10px 24px rgba(194,82,8,.18)}
+.spk.dim{opacity:.5}
+.spk.clickable{cursor:pointer}
+.spk.talking::after{content:"spricht";position:absolute;top:-.6rem;right:.8rem;background:var(--ink);color:#fff;font-size:.65rem;font-weight:800;padding:.1rem .45rem;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.center{text-align:center}
+.phase-name{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.9rem;color:var(--brand)}
+.phase-sub{color:var(--muted);font-size:.9rem;min-height:1.3em}
+.ring{position:relative;width:min(300px,70vw);aspect-ratio:1;margin:.6rem auto}
+#stage:fullscreen .ring{width:min(36vh,30vw)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:#ebe8e2}
+.ring .fg{stroke:var(--ok);transition:stroke .3s,stroke-dashoffset .25s linear;stroke-linecap:round}
+.ring.warn .fg{stroke:var(--warn)}
+.ring.over .fg{stroke:var(--over)}
+.ring .time{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.ring .t{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#stage:fullscreen .ring .t{font-size:min(9vh,7vw)}
+.ring.over .t{color:var(--over)}
+.ring .tsub{font-size:.85rem;color:var(--muted);font-weight:600}
+.controls{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.controls .btn{min-width:46px;justify-content:center}
+.jury-row{margin-top:1.3rem;display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap}
+.jury-row .seat{background:#f0eee9;border-radius:10px;padding:.35rem .8rem;font-size:.8rem;font-weight:700;color:var(--muted)}
+.rule-hint{margin-top:1rem;text-align:center;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.kbd{display:inline-block;border:1px solid #cfcbc2;border-bottom-width:2px;border-radius:5px;padding:0 .35em;font-size:.78em;font-family:ui-monospace,monospace;background:#fff}
+#stage:fullscreen .hide-fs{display:none}
+
+/* Jury */
+.score-table input{width:4.2rem;text-align:center;padding:.35rem}
+.score-table td.tot{font-weight:800;font-size:1.05rem;text-align:center}
+.score-table tr.pro td:first-child{border-left:4px solid var(--pro)}
+.score-table tr.con td:first-child{border-left:4px solid var(--con)}
+.score-table textarea{min-height:2.4rem;padding:.35rem .5rem;font-size:.85rem}
+.rank1{background:#fff6d6}
+.medal{font-weight:800}
+
+/* Ablauf */
+.phase-cards{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:1rem}
+@media(max-width:820px){.phase-cards{grid-template-columns:1fr}}
+.pcard{border-radius:14px;padding:1rem;border:1px solid var(--line);background:#fff;position:relative}
+.pcard .dur{font-size:1.6rem;font-weight:800;color:var(--brand)}
+.pcard ol{margin:.3rem 0 0;padding-left:1.2rem}
+.order{display:flex;gap:.3rem;margin:.5rem 0}
+.order span{flex:1;text-align:center;border-radius:8px;padding:.3rem 0;font-weight:800;font-size:.8rem}
+.order .p{background:var(--pro-l);color:var(--pro)} .order .c{background:var(--con-l);color:var(--con)}
+.crit{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+@media(max-width:820px){.crit{grid-template-columns:1fr 1fr}}
+.crit div{background:#faf9f6;border:1px solid var(--line);border-radius:12px;padding:.8rem}
+.crit b{display:block;color:var(--brand-d)}
+.seating{display:block;max-width:560px;margin:0 auto}
+
+footer{max-width:1200px;margin:0 auto;padding:1rem;color:var(--muted);font-size:.8rem;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:10px;font-weight:600;transition:.3s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Druck */
+@media print{
+  header.top,nav,footer,.no-print,.deb-f,.hint,.toast{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  section.tab{display:none!important}
+  section.tab.print-me{display:block!important}
+  .card,details.round,.deb{box-shadow:none;break-inside:avoid}
+  details.round>summary .chev{display:none}
+  .side.pro,.side.con{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo" aria-label="JD-Planer">
+      <svg viewBox="0 0 48 38" aria-hidden="true"><path d="M4 4h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H13l-6 5v-5H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#fff"/><path d="M22 14h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-3v5l-6-5H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#ffb8c2" opacity=".95"/><text x="9" y="17.5" font-size="9" font-weight="800" fill="#c4122f" font-family="system-ui,sans-serif">PRO</text><text x="23.5" y="27.5" font-size="7.6" font-weight="800" fill="#8f0c22" font-family="system-ui,sans-serif">CON</text></svg>
+      <div>JD-Planer<small>Werkzeug für Schuldebatten</small></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="start" class="on"><span class="num">1</span>Teilnehmende</button>
+      <button data-tab="themen"><span class="num">2</span>Themen</button>
+      <button data-tab="runden"><span class="num">3</span>Runden &amp; Lose</button>
+      <button data-tab="debatte"><span class="num">4</span>Debatte</button>
+      <button data-tab="jury"><span class="num">5</span>Jury</button>
+      <button data-tab="ablauf"><span class="num">i</span>Ablauf &amp; Regeln</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 TEILNEHMENDE -->
+<section class="tab on" id="tab-start">
+  <div class="hero">
+    <div>
+      <h1>Debatten planen, <em>auslosen</em>, leiten und bewerten.</h1>
+      <p class="muted">Namen eintragen – der JD-Planer verteilt automatisch die Positionen <b>Pro&nbsp;1, Pro&nbsp;2, Contra&nbsp;1, Contra&nbsp;2</b>, sorgt in der Rückrunde für den Seitenwechsel, nimmt die Zeit mit Klingelzeichen und hilft der Jury beim Auswerten.</p>
+    </div>
+    <div class="notice">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <div><b>Datenschutzfreundlich:</b> Alle Namen bleiben ausschließlich auf diesem Gerät. Es gibt keinen Server, keine Cookies, kein Tracking und keine externen Schriften. <span id="persistInfo"></span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Namen eintragen</h3>
+      <p class="hint">Ein Name pro Zeile (oder durch Komma getrennt). Tipp: Vornamen oder Kürzel genügen.</p>
+      <textarea id="namesInput" placeholder="Anna&#10;Ben&#10;Can&#10;Dilara&#10;…" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn" id="btnDemo">Beispielnamen</button>
+        <button class="btn danger" id="btnClearNames">Liste leeren</button>
+        <span class="spacer"></span>
+        <button class="btn primary" data-goto="themen">Weiter zu den Themen →</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Überblick</h3>
+      <div class="grid3" style="margin-bottom:1rem">
+        <div class="statbox"><div class="stat" id="stN">0</div><small>Personen</small></div>
+        <div class="statbox"><div class="stat" id="stD">0</div><small>Debatten je Runde</small></div>
+        <div class="statbox"><div class="stat" id="stR">0</div><small>ohne Debatte*</small></div>
+      </div>
+      <p class="hint">* Bei einer Anzahl, die nicht durch 4 teilbar ist, übernehmen die übrigen Personen z.&nbsp;B. Zeitnahme oder Jury – in der nächsten Runde sind sie bevorzugt dran.</p>
+      <div class="namechips" id="nameChips"></div>
+      <div id="dupWarn" class="hint" style="color:var(--brand);margin-top:.5rem"></div>
+    </div>
+  </div>
+
+  <div class="card" id="historyCard">
+    <h3>Bisherige Einsätze</h3>
+    <p class="hint">Wird für die faire Auslosung der nächsten Runde genutzt (Seitenwechsel, neue Gegenüber, Pausen gerecht verteilen).</p>
+    <div style="overflow:auto"><table id="historyTable"></table></div>
+  </div>
+</section>
+
+<!-- 2 THEMEN -->
+<section class="tab" id="tab-themen">
+  <div class="grid2">
+    <div class="card">
+      <h3>Streitfragen</h3>
+      <p class="hint">Debattenfragen sind Entscheidungsfragen, meist mit „Soll …?“ formuliert – sie verlangen eine konkrete Maßnahme.</p>
+      <div class="row" style="margin-bottom:.6rem">
+        <input type="text" id="topicInput" placeholder="Soll … ?">
+        <button class="btn primary" id="btnAddTopic">Hinzufügen</button>
+      </div>
+      <ul class="topiclist" id="topicList"></ul>
+      <div class="row" style="margin-top:.7rem">
+        <button class="btn ghost" id="btnTopicDefaults">Beispielthemen wiederherstellen</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Thema auslosen</h3>
+        <div class="draw" id="drawOut">–</div>
+        <div class="row" style="margin-top:.7rem;justify-content:center">
+          <button class="btn primary big" id="btnDraw">🎲 Zufälliges Thema</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Gute Streitfragen …</h3>
+        <ul style="margin:.2rem 0;padding-left:1.2rem">
+          <li>fragen nach einer <b>Maßnahme</b>, die etwas am bestehenden Zustand ändert („Soll … eingeführt / abgeschafft / verboten werden?“),</li>
+          <li>sind <b>offen</b> – es gibt gute Gründe für beide Seiten,</li>
+          <li>sind für die Altersgruppe <b>verständlich</b> und gut vorzubereiten,</li>
+          <li>werden bei Schulwettbewerben meist <b>einige Tage im Voraus</b> bekannt gegeben, die Positionen aber erst kurz vorher ausgelost.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 RUNDEN -->
+<section class="tab" id="tab-runden">
+  <div class="card no-print">
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1;min-width:260px">
+        <h3>Neue Runde auslosen</h3>
+        <div class="grid2" style="gap:.7rem">
+          <label class="field"><span>Name der Runde</span><input type="text" id="roundName"></label>
+          <label class="field"><span>Thema</span>
+            <select id="topicMode">
+              <option value="same">Ein Thema für alle Debatten</option>
+              <option value="random">Zufälliges Thema je Debatte</option>
+              <option value="none">Thema später festlegen</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" id="sameTopicWrap"><span>Thema dieser Runde</span><select id="sameTopic"></select></label>
+        <label class="chk"><input type="checkbox" id="optBalance" checked><span><b>Rückrunden-Logik:</b> Wer bisher öfter Pro war, wird Contra (und umgekehrt). Wer Pro/Contra&nbsp;1 war, wird bevorzugt Nr.&nbsp;2.</span></label>
+        <label class="chk" style="margin-top:.4rem"><input type="checkbox" id="optMix" checked><span><b>Neue Gegenüber:</b> Möglichst niemanden erneut in dieselbe Debatte losen.</span></label>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.5rem;min-width:220px">
+        <button class="btn primary big" id="btnGenerate">🎲 Runde auslosen</button>
+        <button class="btn" id="btnPrint">🖨 Zuteilung drucken</button>
+        <div class="hint" id="genInfo"></div>
+      </div>
+    </div>
+  </div>
+  <p class="hint no-print">👉 <b>Tauschen:</b> Auf einen Namen klicken, dann auf einen zweiten – die beiden wechseln den Platz (auch zwischen Debatten).</p>
+  <div id="roundsOut"></div>
+</section>
+
+<!-- 4 DEBATTE -->
+<section class="tab" id="tab-debatte">
+  <div class="row no-print" style="margin-bottom:.8rem">
+    <select id="debSelect" style="max-width:520px"></select>
+    <span class="spacer"></span>
+    <label class="chk" style="align-items:center"><input type="checkbox" id="optSound" checked style="margin:0">Klingelton</label>
+    <button class="btn" id="btnBell" title="Ton testen">🔔 Test</button>
+  </div>
+  <div id="stage">
+    <div class="st-topic">
+      <div class="lbl">Streitfrage</div>
+      <h2 id="stTopic">Bitte eine Debatte auswählen</h2>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="tl-labels" id="tlLabels"></div>
+    <div class="arena">
+      <div class="team pro"><h3>Pro</h3><div class="spk" data-k="P1"></div><div class="spk" data-k="P2"></div></div>
+      <div class="center">
+        <div class="phase-name" id="phaseName">–</div>
+        <div class="phase-sub" id="phaseSub"></div>
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg>
+          <div class="time"><div class="t" id="tBig">0:00</div><div class="tsub" id="tSub"></div></div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="cPrev" title="Vorheriger Abschnitt (←)">⏮</button>
+          <button class="btn primary big" id="cPlay" title="Start/Pause (Leertaste)">▶ Start</button>
+          <button class="btn" id="cNext" title="Nächster Abschnitt (→)">⏭</button>
+          <button class="btn" id="cReset" title="Abschnitt neu starten (R)">↺</button>
+          <button class="btn" id="cFull" title="Vollbild für den Beamer (F)">⛶</button>
+        </div>
+      </div>
+      <div class="team con"><h3>Contra</h3><div class="spk" data-k="C1"></div><div class="spk" data-k="C2"></div></div>
+    </div>
+    <div class="rule-hint" id="ruleHint"></div>
+    <div class="jury-row"><span class="seat">Jury</span><span class="seat">Jury</span><span class="seat">Jury</span><span class="seat">⏱ Zeitwächter/in</span></div>
+    <p class="hint hide-fs" style="text-align:center;margin:.8rem 0 0">Tasten: <span class="kbd">Leertaste</span> Start/Pause · <span class="kbd">→</span> weiter · <span class="kbd">←</span> zurück · <span class="kbd">R</span> neu · <span class="kbd">F</span> Vollbild · in der Freien Aussprache <span class="kbd">1</span>–<span class="kbd">4</span> bzw. Klick: wer spricht gerade</p>
+  </div>
+</section>
+
+<!-- 5 JURY -->
+<section class="tab" id="tab-jury">
+  <div class="row no-print" style="margin-bottom:.8rem">
+    <select id="jurySelect" style="max-width:520px"></select>
+  </div>
+  <div class="card">
+    <h3 id="juryTitle">Bewertung</h3>
+    <p class="hint">Je Kriterium 0–5 Punkte (bei mehreren Jurorinnen/Juroren z.&nbsp;B. den Mittelwert eintragen; halbe Punkte möglich). Max. 20 Punkte pro Person.</p>
+    <div style="overflow:auto"><table class="score-table" id="scoreTable"></table></div>
+  </div>
+  <div class="card">
+    <div class="row"><h3 style="margin:0">Gesamtwertung über alle Runden</h3><span class="spacer"></span><button class="btn no-print" id="btnPrintRank">🖨 Drucken</button></div>
+    <p class="hint">Summe und Durchschnitt aller bewerteten Debatten – hilfreich für die Auswahl der Finalistinnen und Finalisten.</p>
+    <div style="overflow:auto"><table id="rankTable"></table></div>
+  </div>
+</section>
+
+<!-- ABLAUF -->
+<section class="tab" id="tab-ablauf">
+  <div class="card">
+    <h2>So läuft eine Debatte ab</h2>
+    <p class="muted">Vier Debattierende – zwei auf der Pro-Seite, zwei auf der Contra-Seite – beantworten eine Streitfrage. Insgesamt dauert eine Debatte 24 Minuten.</p>
+    <div class="phase-cards">
+      <div class="pcard">
+        <div class="pill brand">Teil 1</div>
+        <h3 style="margin-top:.5rem">Eröffnungsrunde</h3>
+        <div class="dur" id="dOpen">4 × 2 Min.</div>
+        <div class="order"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
+        <p>Jede Person beantwortet die Streitfrage aus ihrer Sicht – <b>ohne Unterbrechung</b>. Pro beginnt (wer die Änderung will).</p>
+        <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
+          <li><b>P1</b> führt ins Thema ein und stellt den konkreten Vorschlag vor.</li>
+          <li><b>C1</b> prüft den Vorschlag kritisch.</li>
+          <li><b>P2</b> und <b>C2</b> ergänzen, antworten und bringen grundsätzliche Argumente ein.</li>
+        </ul>
+      </div>
+      <div class="pcard">
+        <div class="pill brand">Teil 2</div>
+        <h3 style="margin-top:.5rem">Freie Aussprache</h3>
+        <div class="dur" id="dFree">12 Min.</div>
+        <p>Alle sprechen in <b>freiem Wechsel</b> ohne feste Reihenfolge und ohne Moderation. Argumente werden abgeglichen, geprüft und vertieft.</p>
+        <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
+          <li>Jeder Beitrag sollte nur <b>einen</b> neuen Punkt enthalten.</li>
+          <li>An die Gegenseite anknüpfen: nachfragen, Einwände formulieren, auf Fragen antworten.</li>
+          <li>Alle sollen ungefähr gleich viel zu Wort kommen – das Werkzeug zeigt optional die Redeanteile.</li>
+        </ul>
+      </div>
+      <div class="pcard">
+        <div class="pill brand">Teil 3</div>
+        <h3 style="margin-top:.5rem">Schlussrunde</h3>
+        <div class="dur" id="dClose">4 × 1 Min.</div>
+        <div class="order"><span class="p">P1</span><span class="c">C1</span><span class="p">P2</span><span class="c">C2</span></div>
+        <p>Jede Person beantwortet die Streitfrage ein zweites Mal – im Licht der Debatte.</p>
+        <ul style="padding-left:1.1rem;margin:0;font-size:.9rem">
+          <li><b>Keine neuen Argumente</b> – nur bereits Genanntes bündeln und gewichten.</li>
+          <li>Fazit mit dem entscheidenden Grund. Die Position darf sich ändern.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Zeitwächter/in &amp; Klingelzeichen</h3>
+      <ul style="padding-left:1.1rem">
+        <li><b>1× Klingeln</b> – 15 Sekunden vor Ablauf der Redezeit.</li>
+        <li><b>2× Klingeln</b> – Redezeit ist abgelaufen.</li>
+        <li><b>Dauerklingeln</b> – wer danach weiterspricht, wird unterbrochen.</li>
+      </ul>
+      <p class="hint">Der Timer im Reiter „Debatte“ gibt diese Signale automatisch. Überzogene Zeit wird rot hochgezählt. Mit dem Knopf „Dauerklingeln“ kann man zusätzlich unterbrechen.</p>
+    </div>
+    <div class="card">
+      <h3>Sitzordnung</h3>
+      <svg class="seating" viewBox="0 0 520 250" role="img" aria-label="Sitzordnung: Pro links, Contra rechts, Jury gegenüber">
+        <rect x="30" y="20" width="160" height="56" rx="10" fill="#e5f0fa" stroke="#1b65a6"/><text x="110" y="54" text-anchor="middle" font-weight="800" fill="#1b65a6" font-size="16">P1 · P2</text>
+        <rect x="330" y="20" width="160" height="56" rx="10" fill="#fdeee2" stroke="#c25208"/><text x="410" y="54" text-anchor="middle" font-weight="800" fill="#c25208" font-size="16">C1 · C2</text>
+        <text x="110" y="98" text-anchor="middle" fill="#5d6475" font-size="12">Pro</text><text x="410" y="98" text-anchor="middle" fill="#5d6475" font-size="12">Contra</text>
+        <path d="M200 48 L320 48" stroke="#c9c6bf" stroke-dasharray="5 5"/>
+        <rect x="140" y="170" width="240" height="48" rx="10" fill="#fde8eb" stroke="#c4122f"/><text x="260" y="200" text-anchor="middle" font-weight="800" fill="#8f0c22" font-size="15">Jury (3) · Zeitwächter/in</text>
+        <text x="260" y="140" text-anchor="middle" fill="#5d6475" font-size="12">Publikum / Klasse</text>
+      </svg>
+      <p class="hint">Pro und Contra sitzen sich gegenüber, die Jury hat beide Seiten gut im Blick.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Die vier Bewertungskriterien</h3>
+    <div class="crit">
+      <div><b>Sachkenntnis</b>Wie gut weiß die Person, worüber sie spricht?</div>
+      <div><b>Ausdrucksvermögen</b>Wie gut spricht sie?</div>
+      <div><b>Gesprächsfähigkeit</b>Wie gut geht sie auf die anderen ein?</div>
+      <div><b>Überzeugungskraft</b>Wie gut begründet sie, was sie sagt?</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Einstellungen</h3>
+    <div class="grid3">
+      <label class="field"><span>Eröffnungsrede (Sekunden)</span><input type="number" id="setOpen" min="10" step="10"></label>
+      <label class="field"><span>Freie Aussprache (Sekunden)</span><input type="number" id="setFree" min="30" step="30"></label>
+      <label class="field"><span>Schlussrede (Sekunden)</span><input type="number" id="setClose" min="10" step="10"></label>
+      <label class="field"><span>Vorwarnung vor Ablauf (Sekunden)</span><input type="number" id="setWarn" min="0" step="5"></label>
+      <label class="field"><span>Vorbereitungszeit vor der Debatte (Sek., 0 = aus)</span><input type="number" id="setPrep" min="0" step="60"></label>
+      <div class="field"><span>Standard</span><button class="btn" id="btnStdTimes">Wettbewerbszeiten (2 / 12 / 1 Min.)</button></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
+    <label class="chk"><input type="checkbox" id="optPersist"><span><b>Auf diesem Gerät merken</b> (localStorage des Browsers). Ausgeschaltet gehen alle Daten beim Schließen des Tabs verloren. Daten werden in keinem Fall übertragen.</span></label>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn" id="btnExport">⬇ Sicherung als Datei</button>
+      <label class="btn" style="cursor:pointer">⬆ Sicherung laden<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+      <span class="spacer"></span>
+      <button class="btn danger" id="btnWipe">🗑 Alle Daten löschen</button>
+    </div>
+    <p class="hint" style="margin-top:.6rem">Die Sicherungsdatei enthält Namen – bitte nur auf dienstlichen Geräten bzw. gemäß den Datenschutzvorgaben eurer Schule speichern.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  JD-Planer · inoffizielles Hilfsmittel für Schulwettbewerbe nach dem Format von „Jugend debattiert“ · läuft komplett offline im Browser, keine Datenübertragung.
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ Grundlagen ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const KEY = "jd-planer-v1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? "+" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const SLOTS = ["P1", "C1", "P2", "C2"];
+const SLOT_LABEL = { P1: "Pro 1", P2: "Pro 2", C1: "Contra 1", C2: "Contra 2" };
+const CRIT = [["s", "Sachkenntnis"], ["a", "Ausdrucksvermögen"], ["g", "Gesprächsfähigkeit"], ["u", "Überzeugungskraft"]];
+
+const DEFAULT_TOPICS = [
+  "Soll an unserer Schule ein Handyverbot während der gesamten Schulzeit gelten?",
+  "Sollen Hausaufgaben abgeschafft werden?",
+  "Soll das Wahlalter bei Bundestagswahlen auf 16 Jahre gesenkt werden?",
+  "Soll an unserer Schule einheitliche Schulkleidung eingeführt werden?",
+  "Soll ein verpflichtendes Gesellschaftsjahr nach der Schule eingeführt werden?",
+  "Soll der Unterricht an weiterführenden Schulen frühestens um 9 Uhr beginnen?",
+  "Sollen Schülerinnen und Schüler ihre Lehrkräfte regelmäßig bewerten?",
+  "Soll in der Schulmensa nur noch vegetarisches Essen angeboten werden?",
+  "Soll Informatik ab Klasse 5 Pflichtfach werden?",
+  "Sollen soziale Netzwerke erst ab 16 Jahren erlaubt sein?"
+];
+const DEFAULT_SETTINGS = { open: 120, free: 720, close: 60, warn: 15, prep: 0, sound: true, persist: true };
+
+function freshState() {
+  return { names: [], topics: [...DEFAULT_TOPICS], rounds: [], settings: { ...DEFAULT_SETTINGS }, current: null };
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (!raw) return null; const s = JSON.parse(raw); s.settings = { ...DEFAULT_SETTINGS, ...s.settings }; return s; }
+  catch (e) { return null; }
+}
+let state = load() || freshState();
+function save() {
+  try {
+    if (state.settings.persist) localStorage.setItem(KEY, JSON.stringify(state));
+    else localStorage.removeItem(KEY);
+  } catch (e) { /* z. B. privater Modus */ }
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ============ Tabs ============ */
+function showTab(name) {
+  $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
+  if (name === "runden") renderRounds();
+  if (name === "debatte") { renderDebSelect(); renderStage(); }
+  if (name === "jury") renderJury();
+  if (name === "start") renderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$$("nav.tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) showTab(g.dataset.goto); });
+
+/* ============ 1 Teilnehmende ============ */
+function parseNames(txt) {
+  return txt.split(/[\n,;]+/).map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
+}
+function renderNames() {
+  const raw = parseNames($("#namesInput").value);
+  const seen = new Set(), dups = new Set();
+  raw.forEach(n => { const k = n.toLowerCase(); if (seen.has(k)) dups.add(k); seen.add(k); });
+  const uniq = []; const s2 = new Set();
+  raw.forEach(n => { const k = n.toLowerCase(); if (!s2.has(k)) { s2.add(k); uniq.push(n); } });
+  state.names = uniq;
+  $("#nameChips").innerHTML = raw.map(n => `<span class="${dups.has(n.toLowerCase()) ? "dup" : ""}">${esc(n)}</span>`).join("");
+  $("#dupWarn").textContent = dups.size ? "Doppelte Namen werden nur einmal berücksichtigt – bitte z. B. mit Initial unterscheiden („Lena M.“)." : "";
+  const n = uniq.length, d = Math.floor(n / 4);
+  $("#stN").textContent = n; $("#stD").textContent = d; $("#stR").textContent = n - 4 * d;
+  save();
+  renderHistory();
+}
+$("#namesInput").addEventListener("input", renderNames);
+$("#btnDemo").onclick = () => {
+  if ($("#namesInput").value.trim() && !confirm("Vorhandene Namen durch Beispielnamen ersetzen?")) return;
+  $("#namesInput").value = ["Anna", "Ben", "Can", "Dilara", "Emil", "Finja", "Gökhan", "Hanna", "Ilyas", "Jule", "Karl", "Lea", "Mats", "Nora"].join("\n");
+  renderNames();
+};
+$("#btnClearNames").onclick = () => { if (confirm("Namensliste leeren? (Runden bleiben erhalten)")) { $("#namesInput").value = ""; renderNames(); } };
+
+function stats() {
+  const st = {};
+  const get = n => st[n] || (st[n] = { pro: 0, con: 0, spare: 0, first: 0, met: new Set(), deb: 0, pts: 0, scored: 0 });
+  state.names.forEach(get);
+  state.rounds.forEach(r => {
+    r.debates.forEach(d => {
+      const mem = SLOTS.map(k => d[k]).filter(Boolean);
+      SLOTS.forEach(k => {
+        const n = d[k]; if (!n) return; const s = get(n);
+        s.deb++;
+        if (k[0] === "P") s.pro++; else s.con++;
+        if (k[1] === "1") s.first++;
+        mem.forEach(m => m !== n && s.met.add(m));
+        const sc = d.scores && d.scores[k];
+        if (sc && CRIT.some(([c]) => sc[c] !== "" && sc[c] != null)) { s.pts += total(sc); s.scored++; }
+      });
+    });
+    (r.spare || []).forEach(n => get(n).spare++);
+  });
+  return st;
+}
+function renderHistory() {
+  const st = stats();
+  const names = state.names;
+  if (!state.rounds.length || !names.length) { $("#historyCard").style.display = "none"; return; }
+  $("#historyCard").style.display = "";
+  $("#historyTable").innerHTML = `<thead><tr><th>Name</th><th class="n">Pro</th><th class="n">Contra</th><th class="n">ohne Debatte</th>${state.rounds.map(r => `<th class="n">${esc(r.name)}</th>`).join("")}</tr></thead><tbody>` +
+    names.map(n => {
+      const s = st[n];
+      const cells = state.rounds.map(r => {
+        let pos = ""; r.debates.forEach((d, i) => SLOTS.forEach(k => { if (d[k] === n) pos = `<span class="pill ${k[0] === "P" ? "pro" : "con"}">${k} · D${i + 1}</span>`; }));
+        if (!pos && (r.spare || []).includes(n)) pos = `<span class="pill">frei</span>`;
+        return `<td class="n">${pos || "–"}</td>`;
+      }).join("");
+      return `<tr><td><b>${esc(n)}</b></td><td class="n">${s.pro}</td><td class="n">${s.con}</td><td class="n">${s.spare}</td>${cells}</tr>`;
+    }).join("") + "</tbody>";
+}
+
+/* ============ 2 Themen ============ */
+function renderTopics() {
+  $("#topicList").innerHTML = state.topics.length ? state.topics.map((t, i) =>
+    `<li><span class="q">${esc(t)}</span><button class="iconbtn" data-up="${i}" title="nach oben">↑</button><button class="iconbtn" data-del="${i}" title="löschen">✕</button></li>`).join("")
+    : `<li class="hint">Noch keine Themen.</li>`;
+  renderTopicSelect();
+}
+$("#topicList").onclick = e => {
+  const d = e.target.dataset;
+  if (d.del != null) { state.topics.splice(+d.del, 1); }
+  else if (d.up != null && +d.up > 0) { const i = +d.up; [state.topics[i - 1], state.topics[i]] = [state.topics[i], state.topics[i - 1]]; }
+  else return;
+  save(); renderTopics();
+};
+function addTopic() {
+  let t = $("#topicInput").value.trim(); if (!t) return;
+  if (!/[?？]$/.test(t)) t += "?";
+  if (!state.topics.includes(t)) state.topics.push(t);
+  $("#topicInput").value = ""; save(); renderTopics();
+}
+$("#btnAddTopic").onclick = addTopic;
+$("#topicInput").addEventListener("keydown", e => { if (e.key === "Enter") addTopic(); });
+$("#btnTopicDefaults").onclick = () => { DEFAULT_TOPICS.forEach(t => { if (!state.topics.includes(t)) state.topics.push(t); }); save(); renderTopics(); };
+$("#btnDraw").onclick = () => {
+  if (!state.topics.length) return toast("Bitte zuerst Themen eintragen.");
+  const out = $("#drawOut"); let k = 0; const steps = 14;
+  const iv = setInterval(() => {
+    out.textContent = state.topics[Math.floor(Math.random() * state.topics.length)];
+    if (++k >= steps) clearInterval(iv);
+  }, 70);
+};
+function renderTopicSelect() {
+  const sel = $("#sameTopic"); const cur = sel.value;
+  sel.innerHTML = state.topics.map(t => `<option>${esc(t)}</option>`).join("") || `<option value="">(keine Themen)</option>`;
+  if (state.topics.includes(cur)) sel.value = cur;
+}
+
+/* ============ 3 Runden & Auslosung ============ */
+$("#topicMode").onchange = () => { $("#sameTopicWrap").style.display = $("#topicMode").value === "same" ? "" : "none"; };
+function defaultRoundName() {
+  const n = state.rounds.length + 1;
+  return n === 1 ? "Runde 1 (Hinrunde)" : n === 2 ? "Runde 2 (Rückrunde)" : "Runde " + n;
+}
+function generateRound() {
+  const names = [...state.names];
+  const g = Math.floor(names.length / 4);
+  if (g < 1) return toast("Mindestens 4 Namen nötig.");
+  const st = stats();
+  const balance = $("#optBalance").checked, mix = $("#optMix").checked;
+  const rem = names.length - 4 * g;
+  let best = null;
+  const tries = mix ? 600 : 1;
+  for (let a = 0; a < tries; a++) {
+    // Pausen fair verteilen: wer am seltensten frei hatte, ist zuerst dran
+    const bySpare = shuffle(names).sort((x, y) => st[x].spare - st[y].spare);
+    const spare = bySpare.slice(0, rem), rest = bySpare.slice(rem);
+    let pro, con;
+    if (balance) {
+      // höchste Pro-Bilanz zuerst -> Contra
+      const sorted = shuffle(rest).sort((x, y) => (st[y].pro - st[y].con) - (st[x].pro - st[x].con));
+      con = shuffle(sorted.slice(0, 2 * g)); pro = shuffle(sorted.slice(2 * g));
+    } else { const r = shuffle(rest); pro = r.slice(0, 2 * g); con = r.slice(2 * g); }
+    const debates = []; let cost = 0;
+    for (let i = 0; i < g; i++) {
+      let [p1, p2] = [pro[2 * i], pro[2 * i + 1]], [c1, c2] = [con[2 * i], con[2 * i + 1]];
+      if (balance) { if (st[p1].first > st[p2].first) [p1, p2] = [p2, p1]; if (st[c1].first > st[c2].first) [c1, c2] = [c2, c1]; }
+      const mem = [p1, p2, c1, c2];
+      for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) if (st[mem[x]].met.has(mem[y])) cost++;
+      debates.push({ id: uid(), P1: p1, P2: p2, C1: c1, C2: c2, topic: "", scores: {} });
+    }
+    if (!best || cost < best.cost) best = { cost, debates, spare };
+    if (cost === 0) break;
+  }
+  // Themen
+  const mode = $("#topicMode").value;
+  if (mode === "same") best.debates.forEach(d => d.topic = $("#sameTopic").value || "");
+  if (mode === "random" && state.topics.length) {
+    let pool = []; best.debates.forEach(d => { if (!pool.length) pool = shuffle(state.topics); d.topic = pool.pop(); });
+  }
+  const round = { id: uid(), name: $("#roundName").value.trim() || defaultRoundName(), debates: best.debates, spare: best.spare, created: Date.now() };
+  state.rounds.push(round);
+  save();
+  $("#roundName").value = defaultRoundName();
+  $("#genInfo").textContent = best.cost ? `Hinweis: ${best.cost} Wiederbegegnung(en) ließen sich nicht vermeiden.` : (state.rounds.length > 1 ? "Alle Gegenüber sind neu ✓" : "");
+  renderRounds(round.id);
+  toast(`${round.name}: ${g} Debatte(n) ausgelost`);
+}
+$("#btnGenerate").onclick = generateRound;
+
+let swapSel = null; // {r, d, k}
+function slotVal(r, d, k) { return d === -1 ? r.spare[+k] : r.debates[d][k]; }
+function setSlot(r, d, k, v) { if (d === -1) r.spare[+k] = v; else r.debates[d][k] = v; }
+
+function renderRounds(openId) {
+  const out = $("#roundsOut");
+  if (!state.rounds.length) { out.innerHTML = `<div class="card hint">Noch keine Runde ausgelost. Namen eintragen und oben auf „Runde auslosen“ klicken.</div>`; return; }
+  const openSet = new Set($$("details.round[open]").map(d => d.dataset.id));
+  if (openId) openSet.add(openId);
+  if (!openSet.size) openSet.add(state.rounds[state.rounds.length - 1].id);
+  out.innerHTML = state.rounds.map((r, ri) => {
+    const topicOpts = t => {
+      const list = state.topics.includes(t) || !t ? state.topics : [t, ...state.topics];
+      return `<option value="">– Thema wählen –</option>` + list.map(x => `<option ${x === t ? "selected" : ""}>${esc(x)}</option>`).join("");
+    };
+    const slot = (di, k) => {
+      const v = slotVal(r, di, k); const sel = swapSel && swapSel.r === ri && swapSel.d === di && swapSel.k === k;
+      return `<div class="slot ${sel ? "sel" : ""}" data-r="${ri}" data-d="${di}" data-k="${k}"><span class="tag">${k}</span>${v ? esc(v) : '<span class="empty">frei</span>'}</div>`;
+    };
+    return `<details class="round" data-id="${r.id}" ${openSet.has(r.id) ? "open" : ""}>
+      <summary><span class="chev">▶</span>${esc(r.name)} <span class="pill">${r.debates.length} Debatte(n)</span><span class="spacer"></span>
+        <button class="btn ghost danger no-print" data-delround="${ri}" style="padding:.25rem .6rem;font-size:.8rem">Runde löschen</button></summary>
+      <div class="round-body">
+        <div class="debates">${r.debates.map((d, di) => `
+          <div class="deb">
+            <div class="deb-h"><b>Debatte ${di + 1}</b><select data-topic="${ri}:${di}" title="Thema">${topicOpts(d.topic)}</select></div>
+            <div class="sides">
+              <div class="side pro"><h4>Pro</h4>${slot(di, "P1")}${slot(di, "P2")}</div>
+              <div class="side con"><h4>Contra</h4>${slot(di, "C1")}${slot(di, "C2")}</div>
+            </div>
+            <div class="deb-f">
+              <button class="btn primary" data-start="${ri}:${di}">▶ Debatte starten</button>
+              <button class="btn" data-jury="${ri}:${di}">Jury</button>
+              <button class="btn ghost" data-flip="${ri}:${di}" title="Pro- und Contra-Seite tauschen">⇄ Seiten</button>
+            </div>
+          </div>`).join("")}
+        </div>
+        ${r.spare.length ? `<div class="spare"><b>Ohne Debatte in dieser Runde</b> <span class="hint">– z. B. Zeitwächter/in oder Jury</span><div class="slots">${r.spare.map((_, i) => slot(-1, String(i))).join("")}</div></div>` : ""}
+      </div></details>`;
+  }).join("");
+  $$("#tab-runden .slot .tag").forEach(t => { const s = t.parentElement; if (s.dataset.d === "-1") t.remove(); });
+}
+$("#roundsOut").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.delround != null) {
+    e.preventDefault();
+    const r = state.rounds[+b.dataset.delround];
+    if (confirm(`„${r.name}“ mit allen Zuteilungen und Bewertungen löschen?`)) { state.rounds.splice(+b.dataset.delround, 1); swapSel = null; save(); renderRounds(); $("#roundName").value = defaultRoundName(); }
+    return;
+  }
+  if (b && b.dataset.start) { const [ri, di] = b.dataset.start.split(":").map(Number); loadDebate(state.rounds[ri].debates[di].id); showTab("debatte"); return; }
+  if (b && b.dataset.jury) { const [ri, di] = b.dataset.jury.split(":").map(Number); state.current = state.rounds[ri].debates[di].id; save(); showTab("jury"); return; }
+  if (b && b.dataset.flip) { const [ri, di] = b.dataset.flip.split(":").map(Number); const d = state.rounds[ri].debates[di]; [d.P1, d.C1, d.P2, d.C2] = [d.C1, d.P1, d.C2, d.P2]; d.scores = swapScores(d.scores); save(); renderRounds(); return; }
+  const s = e.target.closest(".slot"); if (!s) return;
+  const cur = { r: +s.dataset.r, d: +s.dataset.d, k: s.dataset.k };
+  if (!swapSel) { swapSel = cur; }
+  else if (swapSel.r !== cur.r) { swapSel = cur; toast("Tauschen geht nur innerhalb einer Runde."); }
+  else if (swapSel.d === cur.d && swapSel.k === cur.k) { swapSel = null; }
+  else {
+    const r = state.rounds[cur.r];
+    const a = slotVal(r, swapSel.d, swapSel.k), b2 = slotVal(r, cur.d, cur.k);
+    setSlot(r, swapSel.d, swapSel.k, b2); setSlot(r, cur.d, cur.k, a);
+    [swapSel, cur].forEach(x => { if (x.d >= 0) r.debates[x.d].scores = {}; });
+    swapSel = null; save(); toast("Getauscht ✓");
+  }
+  renderRounds();
+});
+function swapScores(sc) { const o = {}; if (!sc) return o; const m = { P1: "C1", C1: "P1", P2: "C2", C2: "P2" }; Object.keys(sc).forEach(k => o[m[k]] = sc[k]); return o; }
+$("#roundsOut").addEventListener("change", e => {
+  const t = e.target.dataset.topic; if (!t) return;
+  const [ri, di] = t.split(":").map(Number); state.rounds[ri].debates[di].topic = e.target.value; save();
+});
+$("#btnPrint").onclick = () => { $$("details.round").forEach(d => d.open = true); printSection("runden"); };
+function printSection(name) {
+  const s = $("#tab-" + name); s.classList.add("print-me");
+  window.print();
+  setTimeout(() => s.classList.remove("print-me"), 500);
+}
+
+function allDebates() { const out = []; state.rounds.forEach((r, ri) => r.debates.forEach((d, di) => out.push({ r, ri, d, di }))); return out; }
+function findDeb(id) { return allDebates().find(x => x.d.id === id); }
+function debLabel(x) { return `${x.r.name} – Debatte ${x.di + 1}: ${SLOTS.map(k => x.d[k] || "?").join(", ")}`; }
+
+/* ============ 4 Debatte / Timer ============ */
+const T = { id: null, segs: [], i: 0, elapsed: 0, running: false, last: 0, warned: false, ended: false, talk: {}, talker: null, longBell: null };
+function buildSegs() {
+  const s = state.settings, segs = [];
+  if (s.prep > 0) segs.push({ phase: "Vorbereitung", short: "Vorb.", k: null, dur: s.prep, kind: "prep" });
+  SLOTS.forEach(k => segs.push({ phase: "Eröffnungsrunde", k, dur: s.open, kind: k[0] === "P" ? "pro" : "con" }));
+  segs.push({ phase: "Freie Aussprache", short: "Freie Aussprache", k: null, dur: s.free, kind: "free" });
+  SLOTS.forEach(k => segs.push({ phase: "Schlussrunde", k, dur: s.close, kind: k[0] === "P" ? "pro" : "con" }));
+  return segs;
+}
+function loadDebate(id) {
+  pause();
+  Object.assign(T, { id, segs: buildSegs(), i: 0, elapsed: 0, warned: false, ended: false, talk: {}, talker: null });
+  state.current = id; save();
+}
+function renderDebSelect() {
+  const sel = $("#debSelect"), list = allDebates();
+  sel.innerHTML = list.length ? `<option value="">– Debatte auswählen –</option>` + list.map(x => `<option value="${x.d.id}">${esc(debLabel(x))}</option>`).join("")
+    : `<option value="">Erst im Reiter „Runden & Lose“ eine Runde auslosen</option>`;
+  if (!T.id && state.current && findDeb(state.current)) loadDebate(state.current);
+  if (T.id && !findDeb(T.id)) T.id = null;
+  sel.value = T.id || "";
+}
+$("#debSelect").onchange = e => { if (e.target.value) loadDebate(e.target.value); else T.id = null; renderStage(); };
+
+function renderStage() {
+  const x = T.id && findDeb(T.id);
+  const d = x ? x.d : null;
+  $("#stTopic").textContent = d ? (d.topic || "(Thema noch nicht festgelegt)") : "Bitte eine Debatte auswählen";
+  if (!T.segs.length) T.segs = buildSegs();
+  const seg = T.segs[T.i];
+  // Zeitleiste
+  $("#timeline").innerHTML = T.segs.map((s, i) => {
+    const pct = i < T.i ? 100 : i === T.i ? Math.min(100, T.elapsed / s.dur * 100) : 0;
+    return `<div class="tl-seg ${s.kind} ${i < T.i ? "done" : ""} ${i === T.i ? "cur" : ""}" style="--w:${Math.max(s.dur, 40)}" data-i="${i}" title="${esc(s.phase)}${s.k ? " – " + SLOT_LABEL[s.k] : ""} (${fmt(s.dur)})"><div class="fill" style="width:${pct}%"></div><span>${s.k || s.short}</span></div>`;
+  }).join("");
+  // Phasen-Labels unter der Zeitleiste
+  const groups = []; T.segs.forEach(s => { const l = groups[groups.length - 1]; if (l && l.phase === s.phase) l.w += Math.max(s.dur, 40) + 3; else groups.push({ phase: s.phase, w: Math.max(s.dur, 40) }); });
+  $("#tlLabels").innerHTML = groups.map(g => `<div style="flex:${g.w}">${g.phase === "Freie Aussprache" ? "" : esc(g.phase)}</div>`).join("");
+  // Personen
+  $$("#stage .spk").forEach(el => {
+    const k = el.dataset.k, name = d ? d[k] : "";
+    const isFree = seg.kind === "free";
+    const active = d && (seg.k === k || isFree);
+    el.className = "spk" + (active ? " active" : "") + (d && !active && seg.kind !== "prep" ? " dim" : "") + (isFree ? " clickable" : "") + (isFree && T.talker === k ? " talking" : "");
+    const talk = T.talk[k] || 0;
+    const sumTalk = SLOTS.reduce((a, s) => a + (T.talk[s] || 0), 0);
+    el.innerHTML = `<div class="av">${k}</div><div><div class="nm">${esc(name || "–")}</div><div class="rl">${SLOT_LABEL[k]}</div>${sumTalk > 0 ? `<div class="talk">Freie Aussprache: ${fmt(talk)} (${Math.round(talk / sumTalk * 100)} %)</div>` : ""}</div>`;
+  });
+  // Phase
+  $("#phaseName").textContent = seg.phase;
+  $("#phaseSub").textContent = seg.k ? `${SLOT_LABEL[seg.k]}${d && d[seg.k] ? ": " + d[seg.k] : ""}` : seg.kind === "free" ? "Freier Wechsel – alle dürfen sprechen" : "Positionen bekannt – Vorbereitung läuft";
+  const hints = {
+    "Eröffnungsrunde": seg.k === "P1" ? "Pro 1 führt in das Thema ein und stellt den konkreten Vorschlag vor. Keine Unterbrechungen." : seg.k === "C1" ? "Contra 1 prüft den Vorschlag kritisch. Keine Unterbrechungen." : "Ergänzen, antworten, grundsätzliche Argumente einbringen. Keine Unterbrechungen.",
+    "Freie Aussprache": "Ohne feste Reihenfolge. Ein Punkt pro Beitrag, an die Gegenseite anknüpfen. Klick auf eine Person zeigt, wer gerade spricht.",
+    "Schlussrunde": "Keine neuen Argumente! Debatte bündeln, entscheidenden Grund nennen, Fazit ziehen.",
+    "Vorbereitung": "Pro- und Contra-Teams stimmen sich ab."
+  };
+  $("#ruleHint").textContent = hints[seg.phase] || "";
+  renderClock();
+  $("#cPrev").disabled = T.i === 0; $("#cNext").disabled = T.i === T.segs.length - 1;
+}
+function renderClock() {
+  const seg = T.segs[T.i]; if (!seg) return;
+  const rem = seg.dur - T.elapsed;
+  $("#tBig").textContent = fmt(rem);
+  const ring = $("#ring");
+  ring.classList.toggle("warn", rem <= state.settings.warn && rem > 0);
+  ring.classList.toggle("over", rem <= 0);
+  const C = 326.73, frac = Math.max(0, Math.min(1, rem / seg.dur));
+  $("#ringFg").style.strokeDashoffset = rem <= 0 ? 0 : C * (1 - frac);
+  $("#tSub").textContent = rem <= 0 ? "Zeit überschritten" : T.running ? `von ${fmt(seg.dur)}` : (T.elapsed > 0 ? "pausiert" : `Redezeit ${fmt(seg.dur)}`);
+  $("#cPlay").innerHTML = T.running ? "⏸ Pause" : "▶ Start";
+  const cur = $("#timeline .tl-seg.cur .fill"); if (cur) cur.style.width = Math.min(100, T.elapsed / seg.dur * 100) + "%";
+  if (T.segs[T.i].kind === "free") $$("#stage .spk").forEach(el => {
+    const k = el.dataset.k, t = el.querySelector(".talk"); const sum = SLOTS.reduce((a, s) => a + (T.talk[s] || 0), 0);
+    if (t && sum) t.textContent = `Freie Aussprache: ${fmt(T.talk[k] || 0)} (${Math.round((T.talk[k] || 0) / sum * 100)} %)`;
+  });
+}
+function play() {
+  if (!T.id) return toast("Bitte zuerst eine Debatte auswählen.");
+  ensureAudio();
+  T.running = true; T.last = performance.now(); renderClock();
+}
+function pause() { T.running = false; stopLong(); renderClock(); }
+function gotoSeg(i) {
+  if (i < 0 || i >= T.segs.length) return;
+  const wasRunning = T.running;
+  // Nach dem Wechsel bleibt der Timer pausiert: Der Zeitwächter startet, sobald die nächste Person beginnt.
+  pause(); T.i = i; T.elapsed = 0; T.warned = false; T.ended = false; T.talker = null;
+  renderStage();
+}
+setInterval(() => {
+  if (!T.running) return;
+  const now = performance.now(), dt = (now - T.last) / 1000; T.last = now;
+  T.elapsed += dt;
+  const seg = T.segs[T.i];
+  if (seg.kind === "free" && T.talker) { T.talk[T.talker] = (T.talk[T.talker] || 0) + dt; }
+  const rem = seg.dur - T.elapsed;
+  if (!T.warned && state.settings.warn > 0 && rem <= state.settings.warn && seg.dur > state.settings.warn) { T.warned = true; bell(1); flash("rgba(217,144,0,.22)"); }
+  if (!T.ended && rem <= 0) { T.ended = true; bell(2); flash("rgba(196,18,47,.25)"); }
+  renderClock();
+}, 100);
+
+$("#cPlay").onclick = () => T.running ? pause() : play();
+$("#cNext").onclick = () => gotoSeg(T.i + 1);
+$("#cPrev").onclick = () => gotoSeg(T.i - 1);
+$("#cReset").onclick = () => gotoSeg(T.i);
+$("#cFull").onclick = toggleFull;
+$("#timeline").onclick = e => { const s = e.target.closest(".tl-seg"); if (s) gotoSeg(+s.dataset.i); };
+$$("#stage .spk").forEach(el => el.onclick = () => {
+  if (T.segs[T.i].kind !== "free") return;
+  T.talker = T.talker === el.dataset.k ? null : el.dataset.k; renderStage();
+});
+function toggleFull() {
+  const st = $("#stage");
+  if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen();
+}
+function flash(c) { const st = $("#stage"); st.style.setProperty("--flash", c); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash"); clearTimeout(flash.h); flash.h = setTimeout(() => st.classList.remove("flash"), 1000); }
+document.addEventListener("keydown", e => {
+  if (!$("#tab-debatte").classList.contains("on")) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); T.running ? pause() : play(); }
+  else if (e.key === "ArrowRight") gotoSeg(T.i + 1);
+  else if (e.key === "ArrowLeft") gotoSeg(T.i - 1);
+  else if (e.key.toLowerCase() === "r") gotoSeg(T.i);
+  else if (e.key.toLowerCase() === "f") toggleFull();
+  else if (/^[1-4]$/.test(e.key) && T.segs[T.i].kind === "free") { const k = ["P1", "C1", "P2", "C2"][+e.key - 1]; T.talker = T.talker === k ? null : k; renderStage(); }
+});
+
+/* Klingel per Web Audio (kein Download nötig) */
+let AC = null;
+function ensureAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { } }
+function ding(t0) {
+  [[1568, 1], [3136, .4], [4700, .18], [2350, .25]].forEach(([f, g]) => {
+    const o = AC.createOscillator(), v = AC.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(0.35 * g, t0 + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.4);
+    o.connect(v).connect(AC.destination); o.start(t0); o.stop(t0 + 1.5);
+  });
+}
+function bell(n) {
+  if (!state.settings.sound) return; ensureAudio(); if (!AC) return;
+  for (let k = 0; k < n; k++) ding(AC.currentTime + k * 0.42);
+}
+function stopLong() { if (T.longBell) { clearInterval(T.longBell); T.longBell = null; } }
+$("#btnBell").onclick = () => { ensureAudio(); bell(1); };
+$("#optSound").onchange = e => { state.settings.sound = e.target.checked; save(); };
+// Dauerklingeln-Knopf (gedrückt halten)
+(function () {
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "🔔🔔🔔"; b.title = "Dauerklingeln (gedrückt halten)";
+  $(".controls").appendChild(b);
+  const start = e => { e.preventDefault(); ensureAudio(); if (!AC) return; stopLong(); ding(AC.currentTime); T.longBell = setInterval(() => ding(AC.currentTime), 160); };
+  b.addEventListener("pointerdown", start);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stopLong));
+})();
+
+/* ============ 5 Jury ============ */
+function total(sc) { return CRIT.reduce((a, [c]) => a + (parseFloat(sc && sc[c]) || 0), 0); }
+function renderJury() {
+  const sel = $("#jurySelect"), list = allDebates();
+  sel.innerHTML = list.length ? list.map(x => `<option value="${x.d.id}">${esc(debLabel(x))}</option>`).join("") : `<option value="">Noch keine Debatten</option>`;
+  if (state.current && findDeb(state.current)) sel.value = state.current;
+  const x = sel.value && findDeb(sel.value);
+  if (!x) { $("#scoreTable").innerHTML = ""; $("#juryTitle").textContent = "Bewertung"; renderRank(); return; }
+  const d = x.d; d.scores = d.scores || {};
+  $("#juryTitle").innerHTML = `${esc(x.r.name)} · Debatte ${x.di + 1}<br><small style="font-weight:500">${esc(d.topic || "")}</small>`;
+  const totals = SLOTS.map(k => total(d.scores[k])); const max = Math.max(...totals);
+  $("#scoreTable").innerHTML = `<thead><tr><th>Person</th>${CRIT.map(([, n]) => `<th class="n">${n}</th>`).join("")}<th class="n">Summe</th><th>Notizen / Feedback</th></tr></thead><tbody>` +
+    SLOTS.map((k, i) => {
+      const sc = d.scores[k] || {};
+      return `<tr class="${k[0] === "P" ? "pro" : "con"} ${max > 0 && totals[i] === max ? "rank1" : ""}"><td><b>${esc(d[k] || "–")}</b><br><small>${SLOT_LABEL[k]}</small></td>` +
+        CRIT.map(([c]) => `<td class="n"><input type="number" min="0" max="5" step="0.5" data-k="${k}" data-c="${c}" value="${sc[c] ?? ""}"></td>`).join("") +
+        `<td class="tot" data-tot="${k}">${fmtPts(totals[i])}</td><td><textarea data-k="${k}" data-c="note" placeholder="Stärken, Tipps …">${esc(sc.note || "")}</textarea></td></tr>`;
+    }).join("") + "</tbody>";
+  renderRank();
+}
+const fmtPts = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+$("#jurySelect").onchange = e => { state.current = e.target.value; save(); renderJury(); };
+$("#scoreTable").addEventListener("input", e => {
+  const el = e.target, x = findDeb($("#jurySelect").value); if (!x || !el.dataset.k) return;
+  const d = x.d, k = el.dataset.k, c = el.dataset.c;
+  d.scores[k] = d.scores[k] || {};
+  if (c === "note") d.scores[k].note = el.value;
+  else {
+    let v = el.value === "" ? "" : Math.max(0, Math.min(5, parseFloat(el.value)));
+    if (v !== "" && isNaN(v)) v = "";
+    d.scores[k][c] = v;
+    $(`[data-tot="${k}"]`).textContent = fmtPts(total(d.scores[k]));
+  }
+  save(); renderRank();
+});
+$("#scoreTable").addEventListener("change", e => { if (e.target.type === "number") renderJury(); });
+function renderRank() {
+  const st = stats();
+  const rows = Object.entries(st).filter(([, s]) => s.scored > 0).map(([n, s]) => ({ n, ...s, avg: s.pts / s.scored })).sort((a, b) => b.avg - a.avg || b.pts - a.pts);
+  if (!rows.length) { $("#rankTable").innerHTML = `<tbody><tr><td class="hint">Noch keine Bewertungen eingetragen.</td></tr></tbody>`; return; }
+  const medal = ["🥇", "🥈", "🥉"];
+  $("#rankTable").innerHTML = `<thead><tr><th class="n">#</th><th>Name</th><th class="n">bewertete Debatten</th><th class="n">Summe</th><th class="n">Ø pro Debatte</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr><td class="n medal">${medal[i] || i + 1}</td><td><b>${esc(r.n)}</b></td><td class="n">${r.scored}</td><td class="n">${fmtPts(r.pts)}</td><td class="n"><b>${fmtPts(r.avg)}</b></td></tr>`).join("") + "</tbody>";
+}
+$("#btnPrintRank").onclick = () => printSection("jury");
+
+/* ============ Einstellungen ============ */
+function renderSettings() {
+  const s = state.settings;
+  $("#setOpen").value = s.open; $("#setFree").value = s.free; $("#setClose").value = s.close; $("#setWarn").value = s.warn; $("#setPrep").value = s.prep;
+  $("#optPersist").checked = s.persist; $("#optSound").checked = s.sound;
+  $("#dOpen").textContent = `4 × ${fmtMin(s.open)}`; $("#dFree").textContent = fmtMin(s.free); $("#dClose").textContent = `4 × ${fmtMin(s.close)}`;
+  $("#persistInfo").textContent = s.persist ? "Damit nach dem Neuladen nichts verloren geht, merkt sich nur dieser Browser die Eingaben (abschaltbar unter „Ablauf & Regeln“)." : "Die Eingaben werden derzeit nicht gespeichert und sind nach dem Schließen weg.";
+}
+const fmtMin = s => s % 60 === 0 ? `${s / 60} Min.` : fmt(s) + " Min.";
+[["#setOpen", "open"], ["#setFree", "free"], ["#setClose", "close"], ["#setWarn", "warn"], ["#setPrep", "prep"]].forEach(([id, k]) => {
+  $(id).addEventListener("change", e => {
+    const v = Math.max(0, parseInt(e.target.value, 10) || 0); state.settings[k] = v; save(); renderSettings();
+    if (T.id) { const keep = T.id; loadDebate(keep); }
+    T.segs = buildSegs(); if (T.i >= T.segs.length) T.i = 0;
+  });
+});
+$("#btnStdTimes").onclick = () => { Object.assign(state.settings, { open: 120, free: 720, close: 60, warn: 15 }); save(); renderSettings(); T.segs = buildSegs(); toast("Wettbewerbszeiten gesetzt"); };
+$("#optPersist").onchange = e => { state.settings.persist = e.target.checked; if (!e.target.checked) { try { localStorage.removeItem(KEY); } catch (x) { } } save(); renderSettings(); toast(e.target.checked ? "Wird auf diesem Gerät gemerkt" : "Gespeicherte Daten entfernt"); };
+$("#btnExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `jd-planer-sicherung-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#fileImport").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const s = JSON.parse(rd.result);
+      if (!Array.isArray(s.names) || !Array.isArray(s.rounds)) throw 0;
+      state = { ...freshState(), ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings } };
+      save(); initUI(); toast("Sicherung geladen ✓");
+    } catch (x) { alert("Die Datei konnte nicht gelesen werden."); }
+    e.target.value = "";
+  };
+  rd.readAsText(f);
+};
+$("#btnWipe").onclick = () => {
+  if (!confirm("Wirklich ALLE Namen, Runden, Bewertungen und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.")) return;
+  try { localStorage.removeItem(KEY); } catch (x) { }
+  state = freshState(); Object.assign(T, { id: null, segs: buildSegs(), i: 0, elapsed: 0, running: false, talk: {} });
+  initUI(); toast("Alle Daten gelöscht");
+};
+
+/* ============ Start ============ */
+function initUI() {
+  $("#namesInput").value = state.names.join("\n");
+  renderNames(); renderTopics(); renderSettings();
+  $("#roundName").value = defaultRoundName();
+  $("#topicMode").onchange();
+  T.segs = buildSegs();
+  renderRounds(); renderHistory();
+}
+initUI();
+</script>
+</body>
+</html>
